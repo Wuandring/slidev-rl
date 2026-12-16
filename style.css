@@ -1,0 +1,349 @@
+@import '@fontsource/roboto/400.css';
+@import '@fontsource/roboto/500.css';
+@import '@fontsource/roboto/700.css';
+@import '@fontsource/roboto/900.css';
+
+:root {
+  --fit-bg: #FFFFFF;
+  --fit-surface: #FFFFFF;
+  --fit-tint: #F8F9FA;
+
+  --fit-blue: #004B8D;
+  --fit-blue-soft: #F0F4F8;
+
+  --fit-ink: #18181B;
+  --fit-muted: #52525B;
+  --fit-subtle: #71717A;
+  --fit-rule: #D4D4D8;
+  --fit-rule-light: #E4E4E7;
+
+  /* Muted data-only semantic accents (boards & charts only, never card/CTA chrome) */
+  --fit-pos: #1E6B43;
+  --fit-neg: #9E2A2B;
+  --fit-warn: #8C6D1F;
+
+  --fit-font: 'Roboto', 'Segoe UI', Arial, sans-serif;
+}
+
+html, body, #app {
+  font-family: var(--fit-font);
+  color: var(--fit-ink);
+  background: var(--fit-bg);
+}
+
+.slidev-layout {
+  font-family: var(--fit-font) !important;
+  color: var(--fit-ink) !important;
+  background: var(--fit-bg) !important;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.slidev-layout.fit-slide-shell {
+  padding: 36px 72px 20px 72px !important;
+  background: #FFFFFF !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.slidev-layout.fit-cover-shell {
+  padding: 0 !important;
+  background: #FFFFFF !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.slidev-layout.fit-section-shell {
+  padding: 0 !important;
+  background: #FFFFFF !important;
+  color: var(--fit-ink) !important;
+  display: flex;
+  flex-direction: column;
+}
+
+svg text {
+  font-family: var(--fit-font);
+}
+
+#slidev-goto-dialog.-top-20 {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Clean restrained FIT@HCMUS header */
+.fit-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--fit-rule);
+}
+
+.fit-header h1,
+.slidev-layout h1 {
+  font-size: 36px !important;
+  font-weight: 700 !important;
+  line-height: 1.18 !important;
+  color: var(--fit-blue) !important;
+  margin: 0 !important;
+  letter-spacing: -0.01em;
+}
+
+.fit-breadcrumb {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--fit-subtle);
+  white-space: nowrap;
+}
+
+.fit-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 0;
+}
+
+.fit-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 30px;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--fit-rule-light);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--fit-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.fit-footer-page {
+  color: var(--fit-muted);
+  font-weight: 600;
+}
+
+/* Airy Beamer/FIT academic typography */
+.slidev-layout p,
+.slidev-layout li {
+  font-size: 27px !important;
+  line-height: 1.62 !important;
+  color: var(--fit-ink);
+}
+
+.slidev-layout ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.slidev-layout li {
+  position: relative;
+  padding-left: 26px;
+  margin-bottom: 20px;
+}
+
+.slidev-layout li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 17px;
+  width: 7px;
+  height: 7px;
+  background: var(--fit-blue);
+}
+
+.slidev-layout strong {
+  color: var(--fit-ink);
+  font-weight: 700;
+}
+
+/* Crisp KaTeX formulas in dark ink */
+.slidev-layout .katex-display {
+  margin: 14px 0 !important;
+  font-size: 38px !important;
+  color: var(--fit-ink);
+}
+
+.slidev-layout .katex {
+  font-size: 1.05em;
+}
+
+.fit-formula-row {
+  padding: 12px 0 18px 0;
+  border-bottom: 1px solid var(--fit-rule-light);
+  margin-bottom: 22px;
+}
+
+/* Spacious symbol legend */
+.fit-sym-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 44px;
+  margin-top: 10px;
+}
+
+.fit-sym-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.fit-sym-item {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 24px;
+  line-height: 1.5;
+  color: var(--fit-ink);
+}
+
+.fit-sym-key {
+  flex: 0 0 auto;
+  font-weight: 700;
+  color: var(--fit-blue);
+  font-size: 25px;
+  min-width: 165px;
+  white-space: nowrap;
+}
+
+/* Clean 2-column split */
+.fit-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.fit-col-ruled {
+  border-left: 1px solid var(--fit-rule-light);
+  padding-left: 44px;
+}
+
+.fit-col-heading {
+  font-size: 27px !important;
+  font-weight: 700 !important;
+  color: var(--fit-blue);
+  margin-bottom: 18px !important;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--fit-rule);
+  display: inline-block;
+}
+
+.fit-note-line {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--fit-rule-light);
+  font-size: 23px !important;
+  font-weight: 500;
+  color: var(--fit-muted) !important;
+}
+
+/* Pure Booktabs academic table */
+.fit-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 2px solid var(--fit-ink);
+  border-bottom: 2px solid var(--fit-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.fit-table th {
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--fit-ink);
+  text-align: left;
+  padding: 14px 18px;
+  border-bottom: 1.5px solid var(--fit-ink);
+  background: var(--fit-tint);
+}
+
+.fit-table td {
+  font-size: 23px;
+  line-height: 1.45;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--fit-rule-light);
+  background: #FFFFFF;
+  color: var(--fit-ink);
+}
+
+.fit-table tr:last-child td {
+  border-bottom: none;
+}
+
+.fit-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp flat academic buttons */
+.fit-btn {
+  font-family: var(--fit-font);
+  font-size: 19px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: 3px;
+  border: 1px solid #A1A1AA;
+  background: #FFFFFF;
+  color: var(--fit-ink);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  line-height: 1.25;
+}
+
+.fit-btn:hover:not(:disabled) {
+  background: var(--fit-blue-soft);
+  border-color: var(--fit-blue);
+}
+
+.fit-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.fit-btn-primary {
+  background: var(--fit-blue);
+  border-color: var(--fit-blue);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.fit-btn-primary:hover:not(:disabled) {
+  background: #003A6E;
+  border-color: #003A6E;
+}
+
+.fit-btn-active {
+  background: var(--fit-blue-soft);
+  border-color: var(--fit-blue);
+  color: var(--fit-blue);
+  font-weight: 700;
+}
+
+.fit-chip {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1px solid var(--fit-rule);
+  background: var(--fit-tint);
+  color: var(--fit-ink);
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.slidev-vclick-target {
+  transition: opacity 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
