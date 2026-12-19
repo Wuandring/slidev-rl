@@ -32,6 +32,17 @@ function fmt(n: number): string {
 }
 
 const tugPercent = computed(() => Math.round(alpha.value * 100));
+
+function nextStep() {
+  stepIdx.value = (stepIdx.value >= 3 ? 0 : stepIdx.value + 1) as 0 | 1 | 2 | 3;
+}
+
+const nextBtnLabel = computed(() => {
+  if (stepIdx.value === 0) return 'Bước tiếp: 1. B → C →';
+  if (stepIdx.value === 1) return 'Bước tiếp: 2. C → D →';
+  if (stepIdx.value === 2) return 'Bước tiếp: 3. B → C lại →';
+  return 'Xem lại từ đầu';
+});
 </script>
 
 <template>
@@ -132,19 +143,29 @@ const tugPercent = computed(() => Math.round(alpha.value * 100));
 
     <!-- Right: Step Controls + Alpha Tug-of-War + Live Equation -->
     <div class="td-right">
-      <div class="td-step-btns">
+      <div class="td-step-bar">
+        <button class="fit-btn fit-btn-primary fit-btn-lg td-next-btn" @click="nextStep">
+          {{ nextBtnLabel }}
+        </button>
+        <button class="fit-btn" @click="stepIdx = 0">Đặt lại</button>
+      </div>
+
+      <div class="fit-step-strip td-pills" aria-label="Tiến trình TD">
         <button
           v-for="item in sequence"
           :key="item.stepIndex"
-          class="fit-btn"
-          :class="{ 'fit-btn-primary': stepIdx === item.stepIndex }"
+          class="fit-step-pill"
+          :class="{
+            'fit-step-pill-on': stepIdx === item.stepIndex,
+            'fit-step-pill-done': stepIdx > item.stepIndex,
+          }"
           @click="stepIdx = item.stepIndex"
         >
           {{ item.title }}
         </button>
       </div>
 
-      <!-- Alpha slider -->
+      <!-- Alpha slider + 1-click presets -->
       <div class="td-alpha-box">
         <label class="td-slider-label" for="td-alpha-slider">
           Tốc độ học <strong class="fit-num" style="color: #004B8D;">α = {{ alpha.toFixed(1) }}</strong>
@@ -159,7 +180,17 @@ const tugPercent = computed(() => Math.round(alpha.value * 100));
           class="td-slider"
           @keydown.stop
         />
-        <span class="td-slider-hint">Kéo α để xem lực kéo về mục tiêu y</span>
+        <div class="td-alpha-presets">
+          <button
+            v-for="val in [0.2, 0.5, 0.8]"
+            :key="val"
+            class="fit-step-pill fit-num"
+            :class="{ 'fit-step-pill-on': Math.abs(alpha - val) < 0.01 }"
+            @click="alpha = val"
+          >
+            {{ val.toFixed(1) }}
+          </button>
+        </div>
       </div>
 
       <!-- Calculation + Visual Interpolation Bar -->
@@ -169,7 +200,7 @@ const tugPercent = computed(() => Math.round(alpha.value * 100));
         </div>
 
         <div v-if="current.stepIndex === 0" class="td-calc-empty">
-          Bấm <strong>“Bước 1: B → C”</strong> để xem TD cập nhật ngay sau từng bước, rồi bấm tiếp Bước 2 và Bước 3!
+          Bấm <strong>“Bước 1: B → C”</strong> để quan sát TD cập nhật sau từng bước, rồi bấm tiếp Bước 2 và Bước 3.
         </div>
 
         <template v-else>
@@ -188,7 +219,7 @@ const tugPercent = computed(() => Math.round(alpha.value * 100));
           <div class="td-tug-wrap fit-num">
             <div class="td-tug-ends">
               <span>V cũ = {{ fmt(current.oldV!) }}</span>
-              <span style="color: #004B8D; font-weight: 700;">Kéo {{ tugPercent }}% về phía y</span>
+              <span style="color: #004B8D; font-weight: 700;">Dịch {{ tugPercent }}% về phía y</span>
               <span style="color: #18181B; font-weight: 700;">y = {{ fmt(current.target!) }}</span>
             </div>
             <div class="td-tug-track">
@@ -313,16 +344,24 @@ const tugPercent = computed(() => Math.round(alpha.value * 100));
   gap: 14px;
 }
 
-.td-step-btns {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+.td-step-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.td-next-btn {
+  flex: 1;
+}
+
+.td-pills {
+  flex-wrap: wrap;
 }
 
 .td-alpha-box {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   padding: 10px 14px;
   background: var(--fit-tint);
   border-top: 1px solid var(--fit-rule);
@@ -330,8 +369,8 @@ const tugPercent = computed(() => Math.round(alpha.value * 100));
 }
 
 .td-slider-label {
-  font-size: 22px;
-  min-width: 195px;
+  font-size: 21px;
+  min-width: 185px;
 }
 
 .td-slider {
@@ -340,9 +379,9 @@ const tugPercent = computed(() => Math.round(alpha.value * 100));
   cursor: pointer;
 }
 
-.td-slider-hint {
-  font-size: 18px;
-  color: var(--fit-muted);
+.td-alpha-presets {
+  display: flex;
+  gap: 6px;
 }
 
 .td-calc-box {

@@ -63,7 +63,7 @@ async function run() {
     const page = await context.newPage();
     await page.emulateMedia({ media: 'screen' });
 
-    for (let i = 1; i <= 40; i++) {
+    for (let i = 1; i <= 47; i++) {
       await page.goto(`${baseUrl}/${i}?clicks=10`, { waitUntil: 'networkidle' });
       await page.waitForTimeout(220);
       const padded = String(i).padStart(2, '0');
@@ -81,7 +81,7 @@ async function run() {
     server.close();
   }
 
-  // Merge all 30 vector PDF pages using PyMuPDF
+  // Merge all 47 vector PDF pages using PyMuPDF
   const pyCode = `
 import pymupdf, glob, os
 out = pymupdf.open()

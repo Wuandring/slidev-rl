@@ -197,7 +197,7 @@ svg text {
 .fit-sym-item {
   display: flex;
   align-items: baseline;
-  gap: 14px;
+  gap: 18px;
   font-size: 24px;
   line-height: 1.5;
   color: var(--fit-ink);
@@ -208,16 +208,54 @@ svg text {
   font-weight: 700;
   color: var(--fit-blue);
   font-size: 25px;
-  min-width: 165px;
+  min-width: 175px;
   white-space: nowrap;
+}
+
+.fit-sym-list .fit-sym-key {
+  min-width: 220px;
+}
+
+.fit-center-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+}
+
+.fit-cue {
+  padding: 12px 18px;
+  border-left: 3px solid var(--fit-blue);
+  background: var(--fit-tint);
+  font-size: 22px !important;
+  line-height: 1.48 !important;
+  color: var(--fit-ink) !important;
+}
+
+.fit-bridge-q {
+  margin-top: 8px;
+  font-size: 23px !important;
+  font-weight: 700;
+  color: var(--fit-blue) !important;
 }
 
 /* Clean 2-column split */
 .fit-two-col {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 48px;
   align-items: start;
+}
+
+.fit-katex-sm .katex-display {
+  font-size: 26px !important;
+  margin: 10px 0 !important;
+}
+
+.fit-katex-xs .katex-display {
+  font-size: 22px !important;
+  margin: 8px 0 !important;
 }
 
 .fit-col-ruled {
@@ -283,16 +321,24 @@ svg text {
 /* Crisp flat academic buttons */
 .fit-btn {
   font-family: var(--fit-font);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 500;
-  padding: 7px 14px;
+  min-height: 44px;
+  padding: 9px 18px;
   border-radius: 3px;
   border: 1px solid #A1A1AA;
   background: #FFFFFF;
   color: var(--fit-ink);
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-  line-height: 1.25;
+  line-height: 1.2;
+}
+
+.fit-btn-lg {
+  min-height: 48px;
+  padding: 10px 22px;
+  font-size: 21px;
+  font-weight: 700;
 }
 
 .fit-btn:hover:not(:disabled) {
@@ -322,6 +368,78 @@ svg text {
   border-color: var(--fit-blue);
   color: var(--fit-blue);
   font-weight: 700;
+}
+
+/* Easier-to-grab range sliders for live presentation */
+.slidev-layout input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 4px;
+  background: #D4D4D8;
+  outline: none;
+  cursor: pointer;
+}
+
+.slidev-layout input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--fit-blue);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 1.5px var(--fit-blue);
+  cursor: pointer;
+}
+
+.slidev-layout input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--fit-blue);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 1.5px var(--fit-blue);
+  cursor: pointer;
+}
+
+/* Compact step-progress pill strip (clickable to jump, secondary visual weight) */
+.fit-step-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.fit-step-pill {
+  font-family: var(--fit-font);
+  font-size: 16px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--fit-rule);
+  background: #FFFFFF;
+  color: var(--fit-muted);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  white-space: nowrap;
+}
+
+.fit-step-pill:hover {
+  border-color: var(--fit-blue);
+  color: var(--fit-blue);
+}
+
+.fit-step-pill-on {
+  background: var(--fit-blue-soft);
+  border-color: var(--fit-blue);
+  color: var(--fit-blue);
+  font-weight: 700;
+}
+
+.fit-step-pill-done {
+  color: var(--fit-ink);
+  border-color: #A1A1AA;
 }
 
 .fit-chip {

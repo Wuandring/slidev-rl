@@ -319,6 +319,37 @@ function runFrozenEval(maxPreviewSteps?: number) {
   }, 260);
 }
 
+function onCellClick(s: number) {
+  if (props.mode === 'rules') {
+    if (s === START) highlightGroup.value = 'start';
+    else if (s === GOAL) highlightGroup.value = 'goal';
+    else if (s === SMALL) highlightGroup.value = 'small';
+    else if (s === TRAP) highlightGroup.value = 'trap';
+    else if (WALLS.includes(s)) highlightGroup.value = 'wall';
+    else highlightGroup.value = 'step';
+    return;
+  }
+  selectedCell.value = s;
+}
+
+const trainerActionLabel = computed(() => {
+  if (isTraining.value || isEvaluating.value) return 'Dừng';
+  if (episodeCount.value === 0) return 'Huấn luyện 500 lượt';
+  return 'Chạy thử chính sách (ε = 0, Q đóng băng)';
+});
+
+function onTrainerMainAction() {
+  if (isTraining.value || isEvaluating.value) {
+    stopAllTimers();
+    return;
+  }
+  if (episodeCount.value === 0) {
+    trainBatch(500);
+    return;
+  }
+  runFrozenEval();
+}
+
 const evalSummaryMath = computed(() => {
   if (!evalResult.value || isEvaluating.value) return '';
   const r = evalResult.value;
@@ -368,7 +399,7 @@ const evalSummaryMath = computed(() => {
               'gw-rule-hl': isCellHighlightedByRules(s - 1),
               'gw-step-from': mode === 'stepper' && stepperPhase >= 1 && activeRecord?.s === s - 1,
             }"
-            @click="selectedCell = s - 1"
+            @click="onCellClick(s - 1)"
           >
             <!-- Wall -->
             <template v-if="WALLS.includes(s - 1)">
@@ -504,7 +535,7 @@ const evalSummaryMath = computed(() => {
         <div class="gw-q-title">Câu hỏi nhanh cho lớp:</div>
         <div class="gw-q-text">Vì sao mỗi bước đi thường lại bị trừ <strong>−1</strong>?</div>
         <div class="gw-q-ans">
-          → Để Robot tìm <strong>đường ngắn nhất</strong> tới +20, không đi lòng vòng!
+          → Để Robot tìm <strong>đường ngắn nhất</strong> tới +20, không đi lòng vòng.
         </div>
       </div>
 
@@ -515,13 +546,11 @@ const evalSummaryMath = computed(() => {
 
     <!-- MODE 2: STEPPER -->
     <div v-else-if="mode === 'stepper'" class="gw-right">
-      <div class="gw-btn-row">
-        <button class="fit-btn fit-btn-primary" @click="advancePhase">
-          {{ stepperPhase === 0 || stepperPhase === 4 ? 'Bước pha tiếp (1/4)' : `Pha tiếp (${stepperPhase + 1}/4)` }}
+      <div class="gw-btn-row gw-stepper-row">
+        <button class="fit-btn fit-btn-primary fit-btn-lg gw-step-main" @click="advancePhase">
+          {{ stepperPhase === 0 || stepperPhase === 4 ? 'Pha tiếp (1/4) →' : `Pha tiếp (${stepperPhase + 1}/4) →` }}
         </button>
-        <button class="fit-btn" @click="runOneFullStep">Chạy 1 bước trọn</button>
-        <button class="fit-btn" @click="jumpNearGoal">Tua tới sát Kho báu (+20)</button>
-        <button class="fit-btn" @click="runUntrainedPreview">Chạy thử chưa học</button>
+        <button class="fit-btn" @click="jumpNearGoal">Tới sát Kho báu (+20)</button>
         <button class="fit-btn" @click="resetAll">Đặt lại</button>
       </div>
 
@@ -536,7 +565,7 @@ const evalSummaryMath = computed(() => {
         </div>
 
         <div v-if="!activeRecord" class="gw-phase-empty">
-          {{ statusNotice || 'Bấm “Bước pha tiếp” để xem Robot chọn hướng → nhận thưởng → tính y → sửa Q, hoặc bấm “Tua tới sát Kho báu (+20)”.' }}
+          {{ statusNotice || 'Bấm “Pha tiếp” để xem Robot chọn hướng → nhận thưởng → tính y → sửa Q, hoặc bấm “Tới sát Kho báu (+20)”.' }}
         </div>
 
         <div v-else class="gw-phases-list fit-num">
@@ -549,7 +578,7 @@ const evalSummaryMath = computed(() => {
             <strong :style="{ color: activeRecord.reward > 0 ? '#1E6B43' : '#9E2A2B' }">
               {{ activeRecord.reward > 0 ? '+' + activeRecord.reward : activeRecord.reward }}
             </strong>
-            <span v-if="activeRecord.terminal"> (Kết thúc!)</span>
+            <span v-if="activeRecord.terminal"> (Kết thúc)</span>
           </div>
           <div class="gw-phase-item" :class="{ 'gw-phase-on': stepperPhase === 3, 'gw-phase-dim': stepperPhase < 3 }">
             <strong>3. Tính y:</strong>
@@ -586,7 +615,7 @@ const evalSummaryMath = computed(() => {
             { id: 'eps-0', label: 'ε = 0' },
             { id: 'eps-0.2', label: 'ε = 0.2' },
             { id: 'eps-0.8', label: 'ε = 0.8' },
-            { id: 'explore', label: 'f(u,n)' },
+            { id: 'explore', label: 'f(u, n)' },
           ]"
           :key="opt.id"
           class="fit-btn gw-strat-btn"
@@ -598,11 +627,10 @@ const evalSummaryMath = computed(() => {
         </button>
       </div>
 
-      <div class="gw-btn-row">
-        <button class="fit-btn" :disabled="isTraining" @click="trainBatch(10)">+10 lượt</button>
-        <button class="fit-btn" :disabled="isTraining" @click="trainBatch(100)">+100 lượt</button>
-        <button class="fit-btn fit-btn-active" :disabled="isTraining" @click="trainBatch(500)">+500 lượt</button>
-        <button class="fit-btn" :disabled="!isTraining && !isEvaluating" @click="stopAllTimers">Dừng</button>
+      <div class="gw-trainer-main-row">
+        <button class="fit-btn fit-btn-primary fit-btn-lg gw-eval-btn" @click="onTrainerMainAction">
+          {{ trainerActionLabel }}
+        </button>
         <button class="fit-btn" @click="resetAll">Đặt lại</button>
       </div>
 
@@ -612,7 +640,7 @@ const evalSummaryMath = computed(() => {
             <div>Số lượt đã học: <strong>{{ episodeCount }}</strong></div>
             <div style="margin-top: 6px;">
               <span class="fit-chip">
-                {{ evalResult ? 'Đánh giá: không cập nhật Q' : 'Huấn luyện (seed=42)' }}
+                {{ evalResult ? 'Đánh giá: không cập nhật Q' : 'Huấn luyện (seed = 42)' }}
               </span>
             </div>
           </div>
@@ -633,10 +661,6 @@ const evalSummaryMath = computed(() => {
           </div>
         </div>
 
-        <button class="fit-btn fit-btn-primary gw-eval-btn" :disabled="isTraining" @click="runFrozenEval()">
-          Chạy thử chính sách (ε = 0, Q đóng băng)
-        </button>
-
         <div v-if="evalResult && !isEvaluating" class="gw-eval-result fit-num">
           <span>
             Kết quả: <strong>{{ evalResult.steps }} bước</strong> · Tổng thưởng
@@ -645,7 +669,7 @@ const evalSummaryMath = computed(() => {
           <span style="color: #004B8D; font-weight: 700;">{{ evalSummaryMath }}</span>
         </div>
         <div v-else class="gw-status-line">
-          {{ statusNotice || 'Bấm “+500 lượt” để huấn luyện, sau đó bấm “Chạy thử chính sách”.' }}
+          {{ statusNotice || 'Bấm “Huấn luyện 500 lượt”, sau đó bấm lại cùng nút đó để chạy thử chính sách.' }}
         </div>
       </div>
 
@@ -697,7 +721,29 @@ const evalSummaryMath = computed(() => {
 
 .gw-mini-btn {
   font-size: 17px;
-  padding: 5px 10px;
+  min-height: 36px;
+  padding: 5px 12px;
+}
+
+.gw-stepper-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.gw-step-main {
+  flex: 1;
+}
+
+.gw-trainer-main-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.gw-trainer-main-row .gw-eval-btn {
+  flex: 1;
 }
 
 .gw-board-wrap {

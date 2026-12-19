@@ -34,7 +34,7 @@ function resetDemo() {
   <div class="ef-wrap" @click.stop @pointerdown.stop @keydown.stop>
     <div class="ef-top">
       <div class="ef-slider-box">
-        <label for="ef-k-slider">Hệ số tò mò <strong class="fit-num" style="color: #004B8D;">k = {{ k }}</strong></label>
+        <label for="ef-k-slider">Hệ số khám phá <strong class="fit-num" style="color: #004B8D;">k = {{ k }}</strong></label>
         <input
           id="ef-k-slider"
           v-model.number="k"
@@ -48,10 +48,10 @@ function resetDemo() {
       </div>
       <div class="ef-legend">
         <span class="ef-leg-item"><i class="ef-sw ef-sw-u"></i> Giá trị thực u</span>
-        <span class="ef-leg-item"><i class="ef-sw ef-sw-k"></i> Điểm tò mò k/n</span>
+        <span class="ef-leg-item"><i class="ef-sw ef-sw-k"></i> Điểm thưởng k/n</span>
       </div>
       <div class="ef-btns">
-        <button class="fit-btn fit-btn-primary" @click="tryWinner">
+        <button class="fit-btn fit-btn-primary fit-btn-lg" @click="tryWinner">
           Thử đường đang thắng ({{ winner }})
         </button>
         <button class="fit-btn" @click="resetDemo">Đặt lại</button>
@@ -59,7 +59,7 @@ function resetDemo() {
     </div>
 
     <!-- Harmonized Two-Tone FIT Blue Stacked Bar Comparison -->
-    <div class="ef-bars">
+    <div class="ef-bars ef-clickable" title="Bấm để thử đường đang thắng" @click="tryWinner">
       <!-- Đường A -->
       <div class="ef-bar-row" :class="{ 'ef-row-win': winner === 'A' }">
         <div class="ef-bar-meta">
@@ -94,8 +94,8 @@ function resetDemo() {
     <div class="ef-note">
       {{
         winner === 'B'
-          ? 'B thắng lúc đầu vì ít được thử (n nhỏ → phần thưởng tò mò k/n dài). Bấm thử vài lần để xem k/n co lại!'
-          : 'Khi đã thử B đủ nhiều, k/n giảm xuống → Robot tự quay về Đường A tốt thật sự!'
+          ? 'Đường B thắng lúc đầu vì ít được thử (n nhỏ nên k/n lớn). Bấm thử vài lần để xem k/n giảm dần.'
+          : 'Khi đã thử B đủ nhiều, k/n nhỏ lại nên tác tử tự quay về đường A tốt hơn.'
       }}
     </div>
   </div>
@@ -105,10 +105,10 @@ function resetDemo() {
 .ef-wrap {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22px;
   border-top: 1.5px solid var(--fit-ink);
   border-bottom: 1px solid var(--fit-rule);
-  padding: 18px 22px;
+  padding: 24px 26px;
   background: var(--fit-tint);
 }
 
@@ -164,6 +164,10 @@ function resetDemo() {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.ef-clickable {
+  cursor: pointer;
 }
 
 .ef-bar-row {

@@ -10,7 +10,7 @@ const distDir = path.join(rootDir, 'dist');
 const qaDir = path.join(rootDir, 'qa');
 
 const EDGE_PATH = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const TOTAL_SLIDES = 40;
+const TOTAL_SLIDES = 47;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -84,17 +84,17 @@ async function run() {
       pageErrors.push(String(err));
     });
 
-    // Check all 40 slides
+    // Check all 47 slides
     for (let i = 1; i <= TOTAL_SLIDES; i++) {
-      // Confirm Slide 18 (QExercise) hides answers at click 0
-      if (i === 18) {
+      // Confirm Slide 22 (QExercise) hides answers at click 0
+      if (i === 22) {
         await page.goto(`${baseUrl}/${i}`, { waitUntil: 'networkidle' });
         await page.waitForTimeout(240);
         const text0 = await page.locator(`.slidev-page-${i}`).innerText().catch(() => page.locator('body').innerText());
         if (text0.includes('9.4') || text0.includes('5.7')) {
-          throw new Error('Slide 18 leaked quiz answers at click 0!');
+          throw new Error('Slide 22 leaked quiz answers at click 0!');
         }
-        await page.screenshot({ path: path.join(qaDir, 'slide-18-s0.png') });
+        await page.screenshot({ path: path.join(qaDir, 'slide-22-s0.png') });
       }
 
       await page.goto(`${baseUrl}/${i}?clicks=10`, { waitUntil: 'networkidle' });
@@ -131,29 +131,29 @@ async function run() {
     }
 
     // Exercise Interactive Demos
-    // 1. Slide 04 AgentLoop
-    await page.goto(`${baseUrl}/4`, { waitUntil: 'networkidle' });
+    // 1. Slide 05 AgentLoop
+    await page.goto(`${baseUrl}/5`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: 'Bước tiếp →' }).click();
     await page.getByRole('button', { name: 'Bước tiếp →' }).click();
     await page.getByRole('button', { name: 'Bước tiếp →' }).click();
     await page.waitForTimeout(320);
-    const s4Text = await page.locator('body').innerText();
-    if (!s4Text.includes('Ô 1, Phải →')) {
-      throw new Error('Slide 04 AgentLoop step check failed');
+    const s5Text = await page.locator('body').innerText();
+    if (!s5Text.includes('Ô 1, Phải →')) {
+      throw new Error('Slide 05 AgentLoop step check failed');
     }
-    await page.screenshot({ path: path.join(qaDir, 'demo-slide-04-loop.png') });
+    await page.screenshot({ path: path.join(qaDir, 'demo-slide-05-loop.png') });
 
-    // 2. Slide 06 GammaCompare
-    await page.goto(`${baseUrl}/6`, { waitUntil: 'networkidle' });
+    // 2. Slide 07 GammaCompare
+    await page.goto(`${baseUrl}/7`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: 'γ = 0.5' }).click();
-    const s6Text = await page.locator('body').innerText();
-    if (!s6Text.includes('5.0') || !s6Text.includes('Chọn A')) {
-      throw new Error('Slide 06 GammaCompare check failed');
+    const s7Text = await page.locator('body').innerText();
+    if (!s7Text.includes('5.0') || !s7Text.includes('Chọn A')) {
+      throw new Error('Slide 07 GammaCompare check failed');
     }
 
     // 3. Slide 08 CrossMapDemo (model-based)
     await page.goto(`${baseUrl}/8`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: 'Lượt 3' }).click();
+    await page.getByRole('button', { name: 'L3' }).click();
     await page.waitForTimeout(1300);
     const s8mbText = await page.locator('body').innerText();
     if ((!s8mbText.includes('-10') && !s8mbText.includes('−10')) || !s8mbText.includes('0.75')) {
@@ -161,98 +161,127 @@ async function run() {
     }
     await page.screenshot({ path: path.join(qaDir, 'demo-slide-08-slip.png') });
 
-    // 4. Slide 09 CrossMapDemo (direct)
-    await page.goto(`${baseUrl}/9`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: 'Lượt 3' }).click();
+    // 4. Slide 10 CrossMapDemo (direct)
+    await page.goto(`${baseUrl}/10`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'L3' }).click();
     await page.waitForTimeout(200);
-    const s9Text = await page.locator('body').innerText();
-    if ((!s9Text.includes('-11') && !s9Text.includes('−11')) || !s9Text.includes('= 4')) {
-      throw new Error('Slide 09 CrossMapDemo check failed');
+    const s10Text = await page.locator('body').innerText();
+    if ((!s10Text.includes('-11') && !s10Text.includes('−11')) || !s10Text.includes('= 4')) {
+      throw new Error('Slide 10 CrossMapDemo check failed');
     }
 
-    // 5. Slide 13 TDWalkthrough
-    await page.goto(`${baseUrl}/13`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: 'Bước 1: B → C' }).click();
-    await page.getByRole('button', { name: 'Bước 2: C → D' }).click();
-    await page.getByRole('button', { name: 'Bước 3: B → C lại' }).click();
+    // 5. Slide 15 TDWalkthrough
+    await page.goto(`${baseUrl}/15`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /Bước tiếp:/i }).click();
+    await page.getByRole('button', { name: /Bước tiếp:/i }).click();
+    await page.getByRole('button', { name: /Bước tiếp:/i }).click();
     await page.waitForTimeout(200);
-    const s13Text = await page.locator('body').innerText();
-    if (!s13Text.includes('lan ngược') || !s13Text.includes('= 0')) {
-      throw new Error('Slide 13 TDWalkthrough step 3 check failed');
+    const s15Text = await page.locator('body').innerText();
+    if (!s15Text.includes('lan ngược') || !s15Text.includes('= 0')) {
+      throw new Error('Slide 15 TDWalkthrough step 3 check failed');
     }
-    await page.screenshot({ path: path.join(qaDir, 'demo-slide-13-step3.png') });
+    await page.screenshot({ path: path.join(qaDir, 'demo-slide-15-step3.png') });
 
-    // 6. Slide 18 QExercise
-    await page.goto(`${baseUrl}/18`, { waitUntil: 'networkidle' });
+    // 6. Slide 22 QExercise
+    await page.goto(`${baseUrl}/22`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /Hiện Mục tiêu y/i }).click();
     await page.getByRole('button', { name: /Hiện Q mới/i }).click();
-    const s18Text = await page.locator('body').innerText();
-    if (!s18Text.includes('9.4') || !s18Text.includes('5.7')) {
-      throw new Error('Slide 18 QExercise reveal check failed');
+    const s22Text = await page.locator('body').innerText();
+    if (!s22Text.includes('9.4') || !s22Text.includes('5.7')) {
+      throw new Error('Slide 22 QExercise reveal check failed');
     }
 
-    // 7. Slide 25 GridWorldDemo stepper
-    await page.goto(`${baseUrl}/25`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: /Tua tới sát Kho báu/i }).click();
+    // 7. Slide 28 GridWorldDemo stepper
+    await page.goto(`${baseUrl}/28`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /Tới sát Kho báu/i }).click();
     for (let k = 0; k < 4; k++) {
-      await page.getByRole('button', { name: /Pha tiếp|Bước pha tiếp/i }).click();
+      await page.getByRole('button', { name: /Pha tiếp/i }).click();
     }
     await page.waitForTimeout(260);
-    const s25Text = await page.locator('body').innerText();
-    if (!s25Text.includes('+20') || !s25Text.includes('terminal')) {
-      throw new Error('Slide 25 GridWorldDemo stepper terminal check failed');
+    const s28Text = await page.locator('body').innerText();
+    if (!s28Text.includes('+20') || !s28Text.includes('terminal')) {
+      throw new Error('Slide 28 GridWorldDemo stepper terminal check failed');
     }
-    await page.screenshot({ path: path.join(qaDir, 'demo-slide-25-terminal.png') });
+    await page.screenshot({ path: path.join(qaDir, 'demo-slide-28-terminal.png') });
 
-    // 8. Slide 26 GridWorldDemo trainer
-    await page.goto(`${baseUrl}/26`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: '+500 lượt' }).click();
+    // 8. Slide 29 GridWorldDemo trainer
+    await page.goto(`${baseUrl}/29`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Huấn luyện 500 lượt' }).click();
     await page.waitForFunction(() => document.body.innerText.includes('Hoàn tất 500 lượt'), { timeout: 10000 });
     await page.getByRole('button', { name: 'Bảng Q 4 hướng' }).click();
     await page.getByRole('button', { name: /Chạy thử chính sách/i }).click();
     await page.waitForFunction(() => document.body.innerText.includes('Kết quả: 6 bước'), { timeout: 10000 });
-    const s26Text = await page.locator('body').innerText();
-    if (!s26Text.includes('+15') || !s26Text.includes('không cập nhật Q')) {
-      throw new Error('Slide 26 GridWorldDemo evaluation check failed');
+    const s29Text = await page.locator('body').innerText();
+    if (!s29Text.includes('+15') || !s29Text.includes('không cập nhật Q')) {
+      throw new Error('Slide 29 GridWorldDemo evaluation check failed');
     }
-    await page.screenshot({ path: path.join(qaDir, 'demo-slide-26-eval.png') });
+    await page.screenshot({ path: path.join(qaDir, 'demo-slide-29-eval.png') });
 
-    // 9. Slide 27 ExplorationLab
-    await page.goto(`${baseUrl}/27`, { waitUntil: 'networkidle' });
-    const s27Text = await page.locator('body').innerText();
-    if (!s27Text.includes('12.14') || !s27Text.includes('14.90')) {
-      throw new Error('Slide 27 ExplorationLab benchmark check failed');
-    }
-
-    // 10. Slide 29 ExplorationFuncDemo
-    await page.goto(`${baseUrl}/29`, { waitUntil: 'networkidle' });
+    // 9. Slide 32 ExplorationFuncDemo
+    await page.goto(`${baseUrl}/32`, { waitUntil: 'networkidle' });
     for (let k = 0; k < 6; k++) {
       await page.getByRole('button', { name: /Thử đường đang thắng/i }).click();
     }
-    const s29FuncText = await page.locator('body').innerText();
-    if (!s29FuncText.includes('Chọn A')) {
-      throw new Error('Slide 29 ExplorationFuncDemo overtake check failed');
+    const s32FuncText = await page.locator('body').innerText();
+    if (!s32FuncText.includes('Chọn A')) {
+      throw new Error('Slide 32 ExplorationFuncDemo overtake check failed');
     }
-    await page.screenshot({ path: path.join(qaDir, 'demo-slide-29-overtake.png') });
+    await page.screenshot({ path: path.join(qaDir, 'demo-slide-32-overtake.png') });
 
-    // 11. Slide 34 ApproxQWalkthrough
+    // 10. Slide 34 ExplorationLab
     await page.goto(`${baseUrl}/34`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: /Sửa đồng thời w/i }).click();
-    await page.getByRole('button', { name: /Kiểm tra Q mới/i }).click();
-    const s34Text = await page.locator('body').innerText();
-    if (!s34Text.includes('-2.5') && !s34Text.includes('−2.5')) {
-      throw new Error('Slide 34 ApproxQWalkthrough check failed');
+    const s34LabText = await page.locator('body').innerText();
+    if (!s34LabText.includes('12.14') || !s34LabText.includes('14.90')) {
+      throw new Error('Slide 34 ExplorationLab benchmark check failed');
+    }
+    await page.getByRole('button', { name: /Xem chiến lược tiếp/i }).click();
+    await page.waitForTimeout(200);
+    const s34NextText = await page.locator('body').innerText();
+    if (!s34NextText.includes('ε = 0.2 (Cân bằng)')) {
+      throw new Error('Slide 34 ExplorationLab next strategy check failed');
     }
 
-    // 12. Slide 35 ApproxPacmanDemo
-    await page.goto(`${baseUrl}/35`, { waitUntil: 'networkidle' });
+    // 11. Slide 40 ApproxQWalkthrough
+    await page.goto(`${baseUrl}/40`, { waitUntil: 'networkidle' });
+    await page.locator('.aqw-next-btn').click();
+    await page.locator('.aqw-next-btn').click();
+    await page.locator('.aqw-next-btn').click();
+    const s40Text = await page.locator('body').innerText();
+    if (!s40Text.includes('-2.5') && !s40Text.includes('−2.5')) {
+      throw new Error('Slide 40 ApproxQWalkthrough check failed');
+    }
+
+    // 12. Slide 41 ApproxPacmanDemo
+    await page.goto(`${baseUrl}/41`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /Thử w₂ = 0/i }).click();
+    await page.waitForTimeout(120);
+    const s41PresetText = await page.locator('body').innerText();
+    if (!s41PresetText.includes('không còn sợ ma')) {
+      throw new Error('Slide 41 ApproxPacmanDemo preset w2=0 check failed');
+    }
     await page.getByRole('button', { name: 'Hạn chế: Ngõ cụt' }).click();
     await page.waitForTimeout(150);
-    const s35Text = await page.locator('body').innerText();
-    if (!s35Text.includes('Mù tịt') || !s35Text.includes('Ngõ cụt')) {
-      throw new Error('Slide 35 ApproxPacmanDemo dead-end check failed');
+    const s41Text = await page.locator('body').innerText();
+    if (!s41Text.includes('Chưa có trong bảng') || !s41Text.includes('Ngõ cụt')) {
+      throw new Error('Slide 41 ApproxPacmanDemo dead-end check failed');
     }
-    await page.screenshot({ path: path.join(qaDir, 'demo-slide-35-deadend.png') });
+    await page.screenshot({ path: path.join(qaDir, 'demo-slide-41-deadend.png') });
+
+    // 13. Slide 45 RLSkillTree interactive
+    await page.goto(`${baseUrl}/45`, { waitUntil: 'networkidle' });
+    await page.locator('.st-svg').getByText('3. TD Learning').click();
+    await page.waitForTimeout(120);
+    const s45TdText = await page.locator('body').innerText();
+    if (!s45TdText.includes('Cập nhật V(s) ngay sau mỗi bước đi')) {
+      throw new Error('Slide 45 RLSkillTree TD node click check failed');
+    }
+    await page.locator('.st-svg').getByText('6b. Policy Search').click();
+    await page.waitForTimeout(120);
+    const s45PsText = await page.locator('body').innerText();
+    if (!s45PsText.includes('Điều chỉnh trực tiếp vector w')) {
+      throw new Error('Slide 45 RLSkillTree Policy Search node click check failed');
+    }
+    await page.screenshot({ path: path.join(qaDir, 'demo-slide-45-skilltree.png') });
 
     console.log(
       JSON.stringify(

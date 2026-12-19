@@ -1,9 +1,9 @@
-# Slide thuyết trình Học Tăng Cường (FIT@HCMUS Style)
+# Slide thuyết trình Học tăng cường (FIT@HCMUS Style)
 
 - **Slide trực tuyến (GitHub Pages):** https://wuandring.github.io/slidev-rl/
-- **Bản PDF dự phòng (40 trang):** [`slides-backup.pdf`](./slides-backup.pdf)
+- **Bản PDF dự phòng (47 trang):** [`slides-backup.pdf`](./slides-backup.pdf)
 
-Dự án **Slidev + Vue 3 + TypeScript** cho bài thuyết trình tiếng Việt (70 phút, **40 slide**, chia 2 người nói), thiết kế theo phong cách học thuật tối giản **FIT@HCMUS** (nền trắng sạch `#FFFFFF`, một màu nhấn xanh dương FIT `#004B8D`, font `Roboto` đóng gói offline, mỗi slide tách ý thoáng chữ, công thức có chú thích từng ký hiệu), kèm **10 demo tương tác trực quan chạy offline**.
+Dự án **Slidev + Vue 3 + TypeScript** cho bài thuyết trình tiếng Việt (~70 phút, **47 slide**, chia 2 người trình bày), thiết kế theo phong cách học thuật tối giản **FIT@HCMUS** (nền trắng sạch `#FFFFFF`, một màu nhấn xanh dương FIT `#004B8D`, font `Roboto` đóng gói offline), kèm **Cây kỹ năng mở khóa 5 chặng** và **10 demo tương tác tối giản dễ bấm chuột khi thuyết trình**.
 
 ## 1. Chạy slide thuyết trình
 
@@ -15,16 +15,16 @@ npm run dev
 
 - Mở trình duyệt tại `http://localhost:3030/` (bấm phím **`P`** hoặc vào `/presenter` để xem Presenter Notes tiếng Việt và thời lượng từng slide).
 
-## 2. Phân công và thời lượng (70 phút · 40 slide)
+## 2. Phân công trình bày (~70 phút · 47 slide)
 
-- **Mở đầu & Phần 1 — Người 1 (Slide 01–20, 35 phút):** Bìa, Nội dung, Vòng lặp Robot–Môi trường, Khung MDP, Tổng thưởng & $\gamma$, Phân loại RL, Model-Based & Direct Evaluation (Bản đồ Chữ thập), Ý tưởng & Công thức TD Learning, Demo TD + thanh kéo co $\alpha$, Vì sao cần $Q(s,a)$, Q-Learning, Off-policy, Hội tụ, Bài tập nhanh, Tóm tắt & Câu hỏi chuyển tiếp.
-- **Phần 2 — Người 2 (Slide 21–40, 30 phút nội dung + 5 phút hỏi đáp):** Khám phá vs. Khai thác, $\varepsilon$-Greedy, Demo Gridworld Hai Đích (Luật chơi / Từng bước 4 pha / Huấn luyện & Đánh giá), Thí nghiệm so sánh 4 chiến lược, Công thức & Demo Hàm khám phá $f(u,n) = u + k/n$, Regret, Giới hạn Bảng Q, Đặc trưng & Q Tuyến Tính, Cập nhật trọng số $w$ & Ví dụ “Bị Ma Bắt”, Demo Mini-Pacman (tia đo tới Mồi & Ma + Ngõ cụt), Sai số Bình phương, Quá khớp (Overfitting), Policy Search, Tổng kết 4 phương pháp & Hỏi đáp.
+- **Phần 1 — Bùi Phương Nam (Slide 01–23, ~35 phút):** Bìa, Cây kỹ năng tổng quan, Động lực RL, Vòng lặp Tác tử–Môi trường, Khung MDP & Online Learning, Tổng thưởng & $\gamma$, Model-Based (Bản đồ Chữ thập), Vì sao sang Model-Free (Expected Age), Direct Evaluation & Hạn chế, Lấy mẫu kiểu Bellman, TD Learning & EMA, Demo TD, Chặng 1 Cây kỹ năng, Vì sao cần $Q(s,a)$, Q-Value Iteration, Q-Learning, Off-policy, Hội tụ, Bài tập nhanh, Chuyển tiếp Phần 2.
+- **Phần 2 — Nguyễn Lê Minh Quân (Slide 24–47, ~35 phút):** Khai thác vs. Khám phá, $\varepsilon$-Greedy, Demo Gridworld Hai Đích (Luật chơi / Từng bước 4 pha / Huấn luyện & Đánh giá), Hạn chế $\varepsilon$ cố định, Hàm khám phá $f(u,n) = u + k/n$ & Modified Q-Update, Demo $f(u,n)$, Regret, Thí nghiệm so sánh 4 chiến lược, Chặng 2 Cây kỹ năng, Giới hạn Bảng Q, Đặc trưng & Q tuyến tính, Cập nhật $w$ & Ví dụ “Bị ma bắt”, Demo Mini-Pacman, Giảm sai số bình phương, Thiếu đặc trưng & Quá khớp, Policy Search, Cây kỹ năng hoàn chỉnh, Bảng đối chiếu, Cảm ơn & tài liệu tham khảo.
 
 ## 3. Kiểm thử, Build & Xuất PDF
 
 ```bash
 npm test                     # Kiểm thử đơn vị engine RL (Vitest)
 npm run build                # Build bản tĩnh SPA vào dist/
-npm run qa                   # Playwright + Edge kiểm tra 40/40 slide và các demo
-node scripts/export-pdf.mjs  # Xuất bản PDF vector 40 trang (slides-backup.pdf)
+npm run qa                   # Playwright + Edge kiểm tra 47/47 slide và 13 bài kiểm thử demo
+node scripts/export-pdf.mjs  # Xuất bản PDF vector 47 trang (slides-backup.pdf)
 ```

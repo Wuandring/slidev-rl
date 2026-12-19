@@ -12,6 +12,16 @@ const result = computed(() =>
 function toggleTerminal() {
   isTerminalCase.value = !isTerminalCase.value;
 }
+
+function advanceStage() {
+  stage.value = (stage.value >= 2 ? 0 : stage.value + 1) as 0 | 1 | 2;
+}
+
+const mainBtnLabel = computed(() => {
+  if (stage.value === 0) return '1. Hiện Mục tiêu y →';
+  if (stage.value === 1) return '2. Hiện Q mới →';
+  return 'Ẩn đáp án';
+});
 </script>
 
 <template>
@@ -28,28 +38,16 @@ function toggleTerminal() {
         <span class="fit-chip">
           {{ isTerminalCase ? 's′ là trạng thái KẾT THÚC (terminal)' : 's′ CHƯA kết thúc' }}
         </span>
-        <button class="fit-btn" @click="toggleTerminal">
-          {{ isTerminalCase ? 'Đổi về chưa kết thúc' : 'Thử trường hợp s′ kết thúc' }}
-        </button>
       </div>
     </div>
 
     <div class="qe-controls">
-      <button
-        class="fit-btn"
-        :class="{ 'fit-btn-active': stage === 1 }"
-        @click="stage = stage >= 1 ? 0 : 1"
-      >
-        1. Hiện Mục tiêu y
+      <button class="fit-btn fit-btn-primary fit-btn-lg qe-main-btn" @click="advanceStage">
+        {{ mainBtnLabel }}
       </button>
-      <button
-        class="fit-btn"
-        :class="{ 'fit-btn-primary': stage >= 2 }"
-        @click="stage = 2"
-      >
-        2. Hiện Q mới
+      <button class="fit-btn" :class="{ 'fit-btn-active': isTerminalCase }" @click="toggleTerminal">
+        {{ isTerminalCase ? 'Đổi về chưa kết thúc' : 'Đổi: s′ kết thúc' }}
       </button>
-      <button class="fit-btn" @click="stage = 0">Ẩn đáp án</button>
     </div>
 
     <div class="qe-answers">
@@ -61,10 +59,10 @@ function toggleTerminal() {
           </template>
           <template v-else>
             y = r = <strong style="color: #004B8D;">{{ result.target.toFixed(1) }}</strong>
-            <span class="qe-note">(Trạng thái kết thúc: bỏ phần tương lai!)</span>
+            <span class="qe-note">(Trạng thái kết thúc: không cộng phần tương lai)</span>
           </template>
         </div>
-        <div v-else class="qe-placeholder">Chờ lớp tính nhẩm 30 giây...</div>
+        <div v-else class="qe-placeholder">Thử tính nhẩm mục tiêu y trước khi mở đáp án.</div>
       </div>
 
       <div class="qe-slot" :class="{ 'qe-slot-on': stage >= 2 }">
@@ -111,7 +109,12 @@ function toggleTerminal() {
 
 .qe-controls {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 14px;
+}
+
+.qe-main-btn {
+  min-width: 280px;
 }
 
 .qe-answers {

@@ -85,20 +85,27 @@ const stepsMeta = [
 <template>
   <div class="loop-wrap" @click.stop @pointerdown.stop @keydown.stop>
     <div class="loop-controls">
-      <button
-        v-for="item in stepsMeta"
-        :key="item.id"
-        class="fit-btn"
-        :class="{ 'fit-btn-primary': phase === item.id }"
-        @click="setPhase(item.id)"
-      >
-        {{ item.label }}
-      </button>
-      <button class="fit-btn fit-btn-active" @click="nextBeat">Bước tiếp →</button>
-      <button class="fit-btn" :class="{ 'fit-btn-primary': playing }" @click="toggleAuto">
-        {{ playing ? 'Dừng' : 'Tự chạy' }}
-      </button>
-      <button class="fit-btn" @click="resetDemo">Đặt lại</button>
+      <div class="loop-main-btns">
+        <button class="fit-btn fit-btn-primary fit-btn-lg" @click="nextBeat">Bước tiếp →</button>
+        <button class="fit-btn" :class="{ 'fit-btn-active': playing }" @click="toggleAuto">
+          {{ playing ? 'Dừng' : 'Tự chạy' }}
+        </button>
+        <button class="fit-btn" @click="resetDemo">Đặt lại</button>
+      </div>
+      <div class="fit-step-strip" aria-label="Tiến trình vòng lặp">
+        <button
+          v-for="item in stepsMeta"
+          :key="item.id"
+          class="fit-step-pill"
+          :class="{
+            'fit-step-pill-on': phase === item.id,
+            'fit-step-pill-done': phase > item.id,
+          }"
+          @click="setPhase(item.id)"
+        >
+          {{ item.label }}
+        </button>
+      </div>
     </div>
 
     <div class="loop-grid">
@@ -204,7 +211,7 @@ const stepsMeta = [
       </div>
 
       <!-- Right: Clean Mini-World Strip -->
-      <div class="loop-world-box">
+      <div class="loop-world-box loop-clickable" title="Bấm để đi bước tiếp theo" @click="nextBeat">
         <div class="loop-world-title">Minh họa: Robot tìm kho báu</div>
 
         <div class="loop-strip">
@@ -272,8 +279,19 @@ const stepsMeta = [
 
 .loop-controls {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.loop-main-btns {
+  display: flex;
+  align-items: center;
   gap: 10px;
+}
+
+.loop-clickable {
+  cursor: pointer;
 }
 
 .loop-grid {

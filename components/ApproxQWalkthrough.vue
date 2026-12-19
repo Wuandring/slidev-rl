@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { computeApproxWalkthroughExample } from '../lib/approx-q';
 
 const ex = computeApproxWalkthroughExample();
@@ -12,25 +12,47 @@ const labels = [
   '3. Kiểm tra Q mới',
 ];
 
+function nextStep() {
+  step.value = (step.value >= 3 ? 0 : step.value + 1) as 0 | 1 | 2 | 3;
+}
+
+const nextBtnLabel = computed(() => {
+  if (step.value === 0) return '1. Tính sai số δ →';
+  if (step.value === 1) return '2. Sửa đồng thời w →';
+  if (step.value === 2) return '3. Kiểm tra Q mới →';
+  return 'Xem lại từ đầu';
+});
+
 const rows = [
   { key: 'w₀ (nền)', fIdx: 0, oldW: ex.oldW[0], newW: ex.newW[0], note: 'f₀ = 1 → giảm nhẹ' },
-  { key: 'w₁ (gần mồi)', fIdx: 1, oldW: ex.oldW[1], newW: ex.newW[1], note: 'f₁ = 0 → giữ nguyên!' },
-  { key: 'w₂ (gần ma)', fIdx: 2, oldW: ex.oldW[2], newW: ex.newW[2], note: 'f₂ = 2 → giảm mạnh!' },
+  { key: 'w₁ (gần mồi)', fIdx: 1, oldW: ex.oldW[1], newW: ex.newW[1], note: 'f₁ = 0 → giữ nguyên' },
+  { key: 'w₂ (gần ma)', fIdx: 2, oldW: ex.oldW[2], newW: ex.newW[2], note: 'f₂ = 2 → giảm mạnh' },
 ];
 </script>
 
 <template>
   <div class="aqw-wrap" @click.stop @pointerdown.stop @keydown.stop>
-    <div class="aqw-steps">
-      <button
-        v-for="(lbl, idx) in labels"
-        :key="idx"
-        class="fit-btn"
-        :class="{ 'fit-btn-primary': step === idx }"
-        @click="step = idx as 0 | 1 | 2 | 3"
-      >
-        {{ lbl }}
-      </button>
+    <div class="aqw-top-bar">
+      <div class="aqw-main-btns">
+        <button class="fit-btn fit-btn-primary fit-btn-lg aqw-next-btn" @click="nextStep">
+          {{ nextBtnLabel }}
+        </button>
+        <button class="fit-btn" @click="step = 0">Đặt lại</button>
+      </div>
+      <div class="fit-step-strip" aria-label="Tiến trình cập nhật trọng số">
+        <button
+          v-for="(lbl, idx) in labels"
+          :key="idx"
+          class="fit-step-pill"
+          :class="{
+            'fit-step-pill-on': step === idx,
+            'fit-step-pill-done': step > idx,
+          }"
+          @click="step = idx as 0 | 1 | 2 | 3"
+        >
+          {{ lbl }}
+        </button>
+      </div>
     </div>
 
     <div class="aqw-context fit-num">
@@ -53,14 +75,14 @@ const rows = [
           <div v-if="step >= 1" class="aqw-math fit-num">
             y = r = −10 ⇒ δ = −10 − 0 = <strong style="color: #9E2A2B;">−10</strong>
           </div>
-          <div v-else class="aqw-wait">Bấm “1. Tính sai số δ” để tính độ bất ngờ.</div>
+          <div v-else class="aqw-wait">Bấm “1. Tính sai số δ” để tính độ lệch giữa thực tế và dự đoán.</div>
         </div>
 
         <div class="aqw-box" :class="{ 'aqw-box-active': step >= 3 }">
           <div class="aqw-box-title">Bước 3 · Dự đoán Q mới tại cùng f = (1, 0, 2):</div>
           <div v-if="step >= 3" class="aqw-math fit-num">
             Q<sub>mới</sub> = 0×1 + 2×0 + (−2.5)×2 = <strong style="color: #004B8D;">−5.0</strong>
-            <span class="aqw-sub">→ Từ nay hễ thấy ma ở bất kỳ đâu là Q tự động âm!</span>
+            <span class="aqw-sub">→ Từ nay gặp ma ở bất kỳ bản đồ nào, Q đều tự động âm.</span>
           </div>
           <div v-else class="aqw-wait">Bấm “3. Kiểm tra Q mới” sau khi sửa trọng số.</div>
         </div>
@@ -109,10 +131,21 @@ const rows = [
   gap: 16px;
 }
 
-.aqw-steps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+.aqw-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.aqw-main-btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.aqw-next-btn {
+  min-width: 250px;
 }
 
 .aqw-context {

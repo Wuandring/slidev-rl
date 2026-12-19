@@ -80,7 +80,7 @@ function loadMap(idx: number) {
   agentPos.value = { ...m.agentStart };
   foods.value = m.foods.map((f) => ({ ...f }));
   statusText.value = m.isDeadEndDemo
-    ? 'Ngõ cụt: đi Lên và Xuống có độ dài tia tới Mồi & Ma bằng hệt nhau!'
+    ? 'Ngõ cụt: đi Lên và Xuống có độ dài tia tới Mồi & Ma bằng hệt nhau.'
     : `Đã mở ${m.label}: ${m.subtitle}`;
 }
 
@@ -121,6 +121,20 @@ function toggleAuto() {
   playTimer = setInterval(stepAgent, 420);
 }
 
+const mapTabs = [
+  { idx: 0, label: 'Bản đồ 1 (Quen)' },
+  { idx: 1, label: 'Bản đồ 2 (Mới)' },
+  { idx: 3, label: 'Hạn chế: Ngõ cụt' },
+];
+
+function toggleGhostFear() {
+  w2.value = Math.abs(w2.value) < 0.01 ? DEFAULT_APPROX_WEIGHTS[2] : 0;
+  statusText.value =
+    w2.value === 0
+      ? 'Đã đặt w₂ = 0: Pacman không còn sợ ma.'
+      : `Đã khôi phục w₂ = ${w2.value.toFixed(1)}: Pacman biết né ma.`;
+}
+
 function isWall(r: number, c: number): boolean {
   return currentMap.value.walls.some((w) => w.r === r && w.c === c);
 }
@@ -139,13 +153,13 @@ function isAgent(r: number, c: number): boolean {
   <div class="ap-wrap" @click.stop @pointerdown.stop @keydown.stop>
     <div class="ap-top-tabs">
       <button
-        v-for="(m, idx) in APPROX_MAPS"
-        :key="m.id"
+        v-for="tab in mapTabs"
+        :key="tab.idx"
         class="fit-btn"
-        :class="{ 'fit-btn-primary': mapIndex === idx }"
-        @click="loadMap(idx)"
+        :class="{ 'fit-btn-primary': mapIndex === tab.idx }"
+        @click="loadMap(tab.idx)"
       >
-        {{ m.label }}
+        {{ tab.label }}
       </button>
     </div>
 
@@ -217,8 +231,7 @@ function isAgent(r: number, c: number): boolean {
         </div>
 
         <div class="ap-play-btns">
-          <button class="fit-btn fit-btn-active" @click="stepAgent">Đi 1 bước</button>
-          <button class="fit-btn fit-btn-primary" @click="toggleAuto">
+          <button class="fit-btn fit-btn-primary fit-btn-lg" @click="toggleAuto">
             {{ autoRunning ? 'Dừng' : 'Tự đi' }}
           </button>
           <button class="fit-btn" @click="resetMap">Đặt lại</button>
@@ -231,7 +244,7 @@ function isAgent(r: number, c: number): boolean {
           <div class="ap-cmp-col">
             <div class="ap-card-lbl">Bảng Q (Tabular)</div>
             <div class="ap-tabular-val" style="color: #52525B;">
-              {{ mapIndex === 0 ? 'Đã gặp khi học' : '? (Mù tịt — bản đồ mới!)' }}
+              {{ mapIndex === 0 ? 'Đã gặp khi học' : '? (Chưa có trong bảng — bản đồ mới)' }}
             </div>
           </div>
 
@@ -252,6 +265,13 @@ function isAgent(r: number, c: number): boolean {
             <label for="ap-w2">w₂ (ma): <strong>{{ w2.toFixed(1) }}</strong></label>
             <input id="ap-w2" v-model.number="w2" type="range" min="-8" max="0" step="0.5" @keydown.stop />
           </div>
+          <button
+            class="fit-btn ap-preset-btn"
+            :class="{ 'fit-btn-active': w2 === 0 }"
+            @click="toggleGhostFear"
+          >
+            {{ w2 === 0 ? 'Khôi phục w₂ = −5' : 'Thử w₂ = 0 (hết sợ ma)' }}
+          </button>
         </div>
 
         <table class="fit-table ap-table">
@@ -306,13 +326,14 @@ function isAgent(r: number, c: number): boolean {
 
 .ap-top-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
 }
 
 .ap-top-tabs .fit-btn {
-  font-size: 18px;
-  padding: 7px 10px;
+  font-size: 20px;
+  min-height: 44px;
+  padding: 8px 14px;
 }
 
 .ap-main {
@@ -402,14 +423,14 @@ function isAgent(r: number, c: number): boolean {
 
 .ap-play-btns {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 10px;
   width: 316px;
 }
 
 .ap-play-btns .fit-btn {
-  font-size: 18px;
-  padding: 7px 6px;
+  font-size: 20px;
+  padding: 8px 10px;
 }
 
 .ap-right {
@@ -452,9 +473,10 @@ function isAgent(r: number, c: number): boolean {
 
 .ap-sliders {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  padding: 8px 14px;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 12px;
   background: var(--fit-tint);
   border-top: 1px solid var(--fit-rule-light);
   border-bottom: 1px solid var(--fit-rule-light);
@@ -463,14 +485,22 @@ function isAgent(r: number, c: number): boolean {
 .ap-sl-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 19px;
+  gap: 8px;
+  font-size: 18px;
 }
 
 .ap-sl-item input {
   flex: 1;
+  min-width: 72px;
   accent-color: var(--fit-blue);
   cursor: pointer;
+}
+
+.ap-preset-btn {
+  font-size: 16px;
+  min-height: 38px;
+  padding: 6px 12px;
+  white-space: nowrap;
 }
 
 .ap-table th {

@@ -22,7 +22,7 @@ defineProps<{
       <span>Khoa Công nghệ Thông tin — ĐH KHTN TP.HCM (FIT@HCMUS)</span>
       <span class="fit-footer-page fit-num">
         {{ String($slidev?.nav?.currentPage ?? 1).padStart(2, '0') }} /
-        {{ String($slidev?.nav?.total ?? 40).padStart(2, '0') }}
+        {{ String($slidev?.nav?.total ?? 47).padStart(2, '0') }}
       </span>
     </footer>
   </div>

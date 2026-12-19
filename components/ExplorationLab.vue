@@ -41,7 +41,7 @@ const miniRobotPos = computed(() => {
 const miniRobotStyle = computed(() => {
   const r = Math.floor(miniRobotPos.value / 5);
   const c = miniRobotPos.value % 5;
-  return { transform: `translate(${c * 42 + 8}px, ${r * 42 + 8}px)` };
+  return { transform: `translate(${c * 38 + 7.5}px, ${r * 38 + 7.5}px)` };
 });
 
 function selectAndReplay(id: string) {
@@ -59,12 +59,24 @@ function selectAndReplay(id: string) {
   }, 260);
 }
 
-function rerunBenchmark() {
-  stopReplay();
-  benchmarks.value = runExplorationBenchmark(500);
-  rerunCount.value++;
-  replayStep.value = 0;
+function nextStrategy() {
+  const idx = benchmarks.value.findIndex((b) => b.id === selectedId.value);
+  const next = benchmarks.value[(idx + 1) % benchmarks.value.length];
+  selectAndReplay(next.id);
 }
+
+const nextStrategyLabel = computed(() => {
+  const idx = benchmarks.value.findIndex((b) => b.id === selectedId.value);
+  const next = benchmarks.value[(idx + 1) % benchmarks.value.length];
+  return SHORT_LABELS[next.id] ?? next.label;
+});
+
+const SHORT_LABELS: Record<string, string> = {
+  'eps-0': 'ε = 0 (Chỉ khai thác)',
+  'eps-0.2': 'ε = 0.2 (Cân bằng)',
+  'eps-0.8': 'ε = 0.8 (Thử quá nhiều)',
+  explore: 'f(u, n) = u + k/n',
+};
 
 const COLORS: Record<string, string> = {
   'eps-0': '#8C6D1F',
@@ -112,13 +124,14 @@ function yCoord(val: number): number {
           >
             <td>
               <span class="lab-swatch" :style="{ background: COLORS[row.id] }"></span>
-              <strong>{{ row.label }}</strong>
+              <strong>{{ SHORT_LABELS[row.id] ?? row.label }}</strong>
             </td>
             <td
-              class="fit-num"
+              class="fit-num lab-eval-cell"
               :style="{ color: row.evalResult.goalReached ? '#1E6B43' : '#8C6D1F', fontWeight: 700 }"
             >
-              +{{ row.evalResult.total }} ({{ row.evalResult.goalReached ? 'Đích +20' : 'Kẹt +6' }})
+              +{{ row.evalResult.total }}
+              <span class="lab-eval-tag">({{ row.evalResult.goalReached ? 'Đích +20' : 'Kẹt +6' }})</span>
             </td>
             <td
               class="fit-num"
@@ -132,12 +145,11 @@ function yCoord(val: number): number {
       </table>
 
       <div class="lab-bottom-bar">
-        <button class="fit-btn" @click="rerunBenchmark">
-          Chạy lại thí nghiệm (seed = 42, 500 lượt)
+        <button class="fit-btn fit-btn-primary fit-btn-lg" @click="nextStrategy">
+          Xem chiến lược tiếp → {{ nextStrategyLabel }}
         </button>
         <span class="lab-hint">
-          Bấm từng dòng để xem Robot chạy thử đường đi đã học →
-          <template v-if="rerunCount > 0">(×{{ rerunCount }})</template>
+          Hoặc bấm trực tiếp từng dòng trong bảng để xem Robot chạy thử.
         </span>
       </div>
     </div>
@@ -212,8 +224,8 @@ function yCoord(val: number): number {
 <style scoped>
 .lab-wrap {
   display: grid;
-  grid-template-columns: 625px 1fr;
-  gap: 28px;
+  grid-template-columns: 650px 1fr;
+  gap: 24px;
   align-items: start;
 }
 
@@ -224,13 +236,19 @@ function yCoord(val: number): number {
 }
 
 .lab-table th {
-  font-size: 20px;
-  padding: 12px 10px;
+  font-size: 19px;
+  padding: 11px 10px;
 }
 
 .lab-table td {
-  font-size: 20px;
-  padding: 13px 10px;
+  font-size: 19px;
+  padding: 12px 10px;
+  white-space: nowrap;
+}
+
+.lab-eval-tag {
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .lab-row {
@@ -285,16 +303,16 @@ function yCoord(val: number): number {
 
 .lab-svg {
   width: 100%;
-  height: 170px;
+  height: 152px;
   display: block;
 }
 
 .lab-mini-box {
   border-bottom: 1px solid var(--fit-rule);
-  padding: 8px 6px 12px 6px;
+  padding: 6px 6px 10px 6px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .lab-mini-head {
@@ -306,21 +324,22 @@ function yCoord(val: number): number {
 
 .lab-play-btn {
   font-size: 17px;
-  padding: 4px 10px;
+  min-height: 40px;
+  padding: 5px 14px;
 }
 
 .lab-minigrid-wrap {
   position: relative;
-  width: 206px;
-  height: 206px;
+  width: 187px;
+  height: 187px;
   margin: 0 auto;
 }
 
 .lab-minigrid {
   display: grid;
-  grid-template-columns: repeat(5, 38px);
-  grid-template-rows: repeat(5, 38px);
-  gap: 4px;
+  grid-template-columns: repeat(5, 35px);
+  grid-template-rows: repeat(5, 35px);
+  gap: 3px;
 }
 
 .lab-mcell {
@@ -329,25 +348,25 @@ function yCoord(val: number): number {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 800;
 }
 
 .m-wall { background: #3F3F46; color: #D4D4D8; font-size: 14px; }
-.m-goal { background: #FFFFFF; color: var(--fit-pos); border-color: var(--fit-pos); border-width: 1.5px; font-size: 13px; }
-.m-small { background: #FFFFFF; color: var(--fit-warn); border-color: var(--fit-warn); border-width: 1.5px; font-size: 14px; }
-.m-trap { background: #FFFFFF; color: var(--fit-neg); border-color: var(--fit-neg); border-width: 1.5px; font-size: 13px; }
+.m-goal { background: #FFFFFF; color: var(--fit-pos); border-color: var(--fit-pos); border-width: 1.5px; font-size: 12px; }
+.m-small { background: #FFFFFF; color: var(--fit-warn); border-color: var(--fit-warn); border-width: 1.5px; font-size: 13px; }
+.m-trap { background: #FFFFFF; color: var(--fit-neg); border-color: var(--fit-neg); border-width: 1.5px; font-size: 12px; }
 .m-start { outline: 2px solid var(--fit-blue); }
 
 .lab-mini-robot {
   position: absolute;
   top: 0;
   left: 0;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: var(--fit-blue);
-  border: 2.5px solid #FFFFFF;
+  border: 2px solid #FFFFFF;
   box-shadow: 0 0 0 1.5px #18181B;
   transition: transform 220ms ease;
   pointer-events: none;

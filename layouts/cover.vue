@@ -18,7 +18,7 @@
       <span>Tham khảo: CS188 UC Berkeley (Fall 2026) — Lecture 10 &amp; 11</span>
       <span class="fit-num">
         {{ String($slidev?.nav?.currentPage ?? 1).padStart(2, '0') }} /
-        {{ String($slidev?.nav?.total ?? 40).padStart(2, '0') }}
+        {{ String($slidev?.nav?.total ?? 47).padStart(2, '0') }}
       </span>
     </div>
   </div>

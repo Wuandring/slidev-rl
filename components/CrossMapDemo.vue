@@ -51,7 +51,7 @@ const robotCell = computed<CrossStateId>(() => {
 
 const robotCoords = computed(() => {
   const [r, c] = POS_MAP[robotCell.value];
-  return { x: c * 102 + 64, y: r * 102 + 4 };
+  return { x: c * 102 + 62, y: r * 102 + 6 };
 });
 
 function selectEpisode(id: number) {
@@ -70,6 +70,11 @@ function selectEpisode(id: number) {
       stopAnim();
     }
   }, 550);
+}
+
+function nextEpisode() {
+  const nextId = selectedId.value >= CROSS_EPISODES.length ? 1 : selectedId.value + 1;
+  selectEpisode(nextId);
 }
 
 const highlightedStates = computed<Set<CrossStateId>>(() => {
@@ -91,10 +96,10 @@ function cellSubtext(id: CrossStateId): string {
   }
   if (!showAggregate.value) {
     const r = activeEpisode.value.returnsFrom[id];
-    return r !== undefined ? `G = ${r > 0 ? '+' + r : r}` : '—';
+    return r !== undefined ? `G = ${r > 0 ? '+' + r : r < 0 ? '−' + Math.abs(r) : r}` : '—';
   }
   const v = DIRECT_EVALUATION_VALUES[id];
-  return `V = ${v > 0 ? '+' + v : v}`;
+  return `V = ${v > 0 ? '+' + v : '−' + Math.abs(v)}`;
 }
 </script>
 
@@ -104,7 +109,7 @@ function cellSubtext(id: CrossStateId): string {
     <div class="cm-left">
       <div class="cm-map-title">Bản đồ Chữ thập (γ = 1)</div>
 
-      <div class="cm-grid-box">
+      <div class="cm-grid-box cm-clickable" title="Bấm để chạy lượt kế tiếp" @click="nextEpisode">
         <div class="cm-grid" role="grid" aria-label="Bản đồ 5 trạng thái A B C D E">
           <div class="cm-cell cm-wall"></div>
           <div class="cm-cell cm-bad" :class="{ 'cm-active': highlightedStates.has('A') }">
@@ -151,22 +156,27 @@ function cellSubtext(id: CrossStateId): string {
       </div>
 
       <div class="cm-map-note">
-        Mỗi bước: <strong>−1</strong> · Bấm Lượt 1–4 để xem Robot đi
+        Mỗi bước: <strong>−1</strong> · Bấm vào bản đồ để chạy lượt tiếp
       </div>
     </div>
 
     <!-- Right: Episodes & Clean Academic Calculation -->
     <div class="cm-right">
       <div class="cm-ep-tabs">
-        <button
-          v-for="ep in CROSS_EPISODES"
-          :key="ep.id"
-          class="fit-btn"
-          :class="{ 'fit-btn-primary': selectedId === ep.id }"
-          @click="selectEpisode(ep.id)"
-        >
-          {{ ep.title }}
+        <button class="fit-btn fit-btn-primary fit-btn-lg cm-next-btn" @click="nextEpisode">
+          Lượt tiếp → ({{ selectedId }}/4)
         </button>
+        <div class="cm-ep-pills">
+          <button
+            v-for="ep in CROSS_EPISODES"
+            :key="ep.id"
+            class="fit-step-pill cm-ep-pill"
+            :class="{ 'fit-step-pill-on': selectedId === ep.id }"
+            @click="selectEpisode(ep.id)"
+          >
+            L{{ ep.id }}
+          </button>
+        </div>
       </div>
 
       <div class="cm-trace">
@@ -185,7 +195,7 @@ function cellSubtext(id: CrossStateId): string {
           >
             {{ st.from }} <span style="color: #004B8D;">({{ st.action }})</span> → {{ st.to }} :
             <strong :style="{ color: st.reward > 0 ? '#1E6B43' : '#9E2A2B' }">
-              {{ st.reward > 0 ? '+' + st.reward : st.reward }}
+              {{ st.reward > 0 ? '+' + st.reward : '−' + Math.abs(st.reward) }}
             </strong>
           </div>
         </div>
@@ -206,7 +216,7 @@ function cellSubtext(id: CrossStateId): string {
         <div class="cm-trace-head">
           <span class="cm-sum-title">Trung bình tổng thưởng thực nhận từ C:</span>
           <button class="fit-btn cm-mini-btn" @click="showAggregate = !showAggregate">
-            {{ showAggregate ? 'Xem giá trị lượt này' : 'Xem trung bình 4 lượt' }}
+            {{ showAggregate ? 'Xem từng lượt' : 'Xem TB 4 lượt' }}
           </button>
         </div>
         <div class="cm-math-big fit-num">
@@ -341,10 +351,31 @@ function cellSubtext(id: CrossStateId): string {
   gap: 16px;
 }
 
+.cm-clickable {
+  cursor: pointer;
+}
+
 .cm-ep-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cm-next-btn {
+  min-width: 240px;
+}
+
+.cm-ep-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.cm-ep-pill {
+  min-width: 52px;
+  font-size: 18px;
+  padding: 8px 12px;
+  text-align: center;
 }
 
 .cm-trace {
@@ -417,7 +448,8 @@ function cellSubtext(id: CrossStateId): string {
 }
 
 .cm-mini-btn {
-  font-size: 17px;
-  padding: 4px 10px;
+  font-size: 18px;
+  min-height: 40px;
+  padding: 6px 14px;
 }
 </style>
