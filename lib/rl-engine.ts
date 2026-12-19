@@ -429,7 +429,7 @@ export function runExplorationBenchmark(episodes = 500): StrategyBenchmark[] {
     { id: 'eps-0', label: 'ε = 0 (Chỉ khai thác)', mode: 'eps', epsilon: 0 },
     { id: 'eps-0.2', label: 'ε = 0.2 (Cân bằng)', mode: 'eps', epsilon: 0.2 },
     { id: 'eps-0.8', label: 'ε = 0.8 (Thử quá nhiều)', mode: 'eps', epsilon: 0.8 },
-    { id: 'explore', label: 'f(u,n) = u + k/n (Tối ưu)', mode: 'explore', epsilon: 0 },
+    { id: 'explore', label: 'f(u,n) = u + k/n', mode: 'explore', epsilon: 0 },
   ];
 
   return specs.map((spec) => {

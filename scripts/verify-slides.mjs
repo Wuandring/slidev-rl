@@ -153,7 +153,7 @@ async function run() {
 
     // 3. Slide 08 CrossMapDemo (model-based)
     await page.goto(`${baseUrl}/8`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: 'L3' }).click();
+    await page.getByRole('button', { name: 'L4' }).click();
     await page.waitForTimeout(1300);
     const s8mbText = await page.locator('body').innerText();
     if ((!s8mbText.includes('-10') && !s8mbText.includes('−10')) || !s8mbText.includes('0.75')) {
@@ -163,7 +163,7 @@ async function run() {
 
     // 4. Slide 10 CrossMapDemo (direct)
     await page.goto(`${baseUrl}/10`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: 'L3' }).click();
+    await page.getByRole('button', { name: 'L4' }).click();
     await page.waitForTimeout(200);
     const s10Text = await page.locator('body').innerText();
     if ((!s10Text.includes('-11') && !s10Text.includes('−11')) || !s10Text.includes('= 4')) {
@@ -191,8 +191,8 @@ async function run() {
       throw new Error('Slide 22 QExercise reveal check failed');
     }
 
-    // 7. Slide 28 GridWorldDemo stepper
-    await page.goto(`${baseUrl}/28`, { waitUntil: 'networkidle' });
+    // 7. Slide 26 GridWorldDemo stepper
+    await page.goto(`${baseUrl}/26`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /Tới sát Kho báu/i }).click();
     for (let k = 0; k < 4; k++) {
       await page.getByRole('button', { name: /Pha tiếp/i }).click();
@@ -200,9 +200,9 @@ async function run() {
     await page.waitForTimeout(260);
     const s28Text = await page.locator('body').innerText();
     if (!s28Text.includes('+20') || !s28Text.includes('terminal')) {
-      throw new Error('Slide 28 GridWorldDemo stepper terminal check failed');
+      throw new Error('Slide 26 GridWorldDemo stepper terminal check failed');
     }
-    await page.screenshot({ path: path.join(qaDir, 'demo-slide-28-terminal.png') });
+    await page.screenshot({ path: path.join(qaDir, 'demo-slide-26-terminal.png') });
 
     // 8. Slide 29 GridWorldDemo trainer
     await page.goto(`${baseUrl}/29`, { waitUntil: 'networkidle' });

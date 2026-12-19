@@ -465,3 +465,21 @@ svg text {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Đề bài demo: 1 dòng gọn phía trên mỗi demo */
+.fit-task {
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--fit-ink);
+  background: var(--fit-blue-soft);
+  border-left: 3px solid var(--fit-blue);
+  padding: 4px 12px;
+  margin: -16px 0 8px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fit-task b {
+  color: var(--fit-blue);
+}

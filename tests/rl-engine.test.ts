@@ -160,7 +160,7 @@ describe('CS188 Cross Map & TD Walkthrough', () => {
   it('matches CS188 L10 model-based and direct evaluation numbers', () => {
     expect(CROSS_EPISODES).toHaveLength(4);
     const cReturns = CROSS_EPISODES.map((ep) => ep.returnsFrom.C);
-    expect(cReturns).toEqual([9, 9, -11, 9]);
+    expect(cReturns).toEqual([9, 9, 9, -11]);
     const avgC = cReturns.reduce((a, b) => a! + b!, 0)! / 4;
     expect(avgC).toBe(DIRECT_EVALUATION_VALUES.C);
     expect(DIRECT_EVALUATION_VALUES.B).toBe(8);

@@ -244,7 +244,7 @@ function jumpNearGoal() {
   activeRecord.value = null;
   preStepQ.value = null;
   stepperPhase.value = 0;
-  statusNotice.value = 'Đã đặt Robot tại (1,4) sát Kho báu +20. Hãy bấm “Bước pha tiếp”!';
+  statusNotice.value = 'Đã đặt Robot tại (1,4) sát Kho báu +20. Hãy bấm “Pha tiếp (1/4) →”!';
 }
 
 function runUntrainedPreview() {
@@ -615,7 +615,6 @@ const evalSummaryMath = computed(() => {
             { id: 'eps-0', label: 'ε = 0' },
             { id: 'eps-0.2', label: 'ε = 0.2' },
             { id: 'eps-0.8', label: 'ε = 0.8' },
-            { id: 'explore', label: 'f(u, n)' },
           ]"
           :key="opt.id"
           class="fit-btn gw-strat-btn"
@@ -985,7 +984,7 @@ const evalSummaryMath = computed(() => {
 
 .gw-strat-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 

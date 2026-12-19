@@ -63,7 +63,7 @@ function selectEpisode(id: number) {
   animTimer = setInterval(() => {
     if (animStep.value < ep.steps.length) {
       animStep.value++;
-      if (id === 3 && animStep.value === 2) {
+      if (id === 4 && animStep.value === 2) {
         isSlip.value = true;
       }
     } else {
@@ -220,7 +220,7 @@ function cellSubtext(id: CrossStateId): string {
           </button>
         </div>
         <div class="cm-math-big fit-num">
-          V(C) ≈ (9 + 9 − 11 + 9) / 4 = <strong>4</strong>
+          V(C) ≈ (9 + 9 + 9 − 11) / 4 = <strong>4</strong>
         </div>
         <div class="cm-sum-sub fit-num">
           Tương tự: V(B) = <strong>+8</strong> · V(E) = <strong>−2</strong> (không cần biết T, R).

@@ -14,6 +14,7 @@ export interface CrossEpisode {
   returnsFrom: Partial<Record<CrossStateId, number>>;
 }
 
+/** Thứ tự 4 episode giống hệt CS188 L10 (Episode 4 là lượt trượt C → A). */
 export const CROSS_EPISODES: readonly CrossEpisode[] = [
   {
     id: 1,
@@ -40,20 +41,20 @@ export const CROSS_EPISODES: readonly CrossEpisode[] = [
     title: 'Lượt 3',
     steps: [
       { from: 'E', action: 'Bắc', to: 'C', reward: -1 },
-      { from: 'C', action: 'Đông', to: 'A', reward: -1 },
-      { from: 'A', action: 'Thoát', to: 'X', reward: -10 },
+      { from: 'C', action: 'Đông', to: 'D', reward: -1 },
+      { from: 'D', action: 'Thoát', to: 'X', reward: 10 },
     ],
-    returnsFrom: { E: -12, C: -11, A: -10 },
+    returnsFrom: { E: 8, C: 9, D: 10 },
   },
   {
     id: 4,
     title: 'Lượt 4',
     steps: [
       { from: 'E', action: 'Bắc', to: 'C', reward: -1 },
-      { from: 'C', action: 'Đông', to: 'D', reward: -1 },
-      { from: 'D', action: 'Thoát', to: 'X', reward: 10 },
+      { from: 'C', action: 'Đông', to: 'A', reward: -1 },
+      { from: 'A', action: 'Thoát', to: 'X', reward: -10 },
     ],
-    returnsFrom: { E: 8, C: 9, D: 10 },
+    returnsFrom: { E: -12, C: -11, A: -10 },
   },
 ];
 

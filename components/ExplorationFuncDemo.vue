@@ -47,7 +47,7 @@ function resetDemo() {
         />
       </div>
       <div class="ef-legend">
-        <span class="ef-leg-item"><i class="ef-sw ef-sw-u"></i> Giá trị thực u</span>
+        <span class="ef-leg-item"><i class="ef-sw ef-sw-u"></i> u = Q ước lượng</span>
         <span class="ef-leg-item"><i class="ef-sw ef-sw-k"></i> Điểm thưởng k/n</span>
       </div>
       <div class="ef-btns">
@@ -95,7 +95,7 @@ function resetDemo() {
       {{
         winner === 'B'
           ? 'Đường B thắng lúc đầu vì ít được thử (n nhỏ nên k/n lớn). Bấm thử vài lần để xem k/n giảm dần.'
-          : 'Khi đã thử B đủ nhiều, k/n nhỏ lại nên tác tử tự quay về đường A tốt hơn.'
+          : 'Khi đã thử B đủ nhiều, k/n nhỏ lại nên tác tử tự quay về đường A có u cao hơn.'
       }}
     </div>
   </div>
