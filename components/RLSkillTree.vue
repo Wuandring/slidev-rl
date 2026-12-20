@@ -95,7 +95,7 @@ const NODES: readonly SkillNodeMeta[] = [
     title: '4. Q-Learning (dạng bảng)',
     sub: 'Học Q(s, a) · tự chọn · Off-policy',
     barrier: 'Chỉ có V(s) chưa chọn được hành động tối ưu nếu không biết T, R.',
-    coreIdea: 'Chấm điểm trực tiếp từng cặp (s, a) với mục tiêu max Q(s′, a′); học được Q* kể cả khi thử ngẫu nhiên.',
+    coreIdea: 'Chấm điểm trực tiếp từng cặp (s, a) với mục tiêu max Q(s′, a′); có thể học Q* từ dữ liệu khám phá khi đủ điều kiện hội tụ.',
     part: 1,
   },
   {
@@ -119,7 +119,7 @@ const NODES: readonly SkillNodeMeta[] = [
     title: '5b. Hàm f(u, n) & Regret',
     sub: 'Ưu tiên ít thử · đo học phí',
     barrier: 'ε cố định vẫn đi bừa sau khi đã học xong, làm tăng sai lầm (Regret).',
-    coreIdea: 'Cộng điểm thưởng k/n cho hướng ít được thử (n nhỏ) và lan truyền động lực khám phá ngược về sau.',
+    coreIdea: 'Cộng điểm thưởng k/n cho hướng ít được thử (n nhỏ) và truyền bonus về những trạng thái dẫn tới hướng đó.',
     part: 2,
   },
   {
@@ -131,7 +131,7 @@ const NODES: readonly SkillNodeMeta[] = [
     title: '6a. Q-Learning xấp xỉ',
     sub: 'Đặc trưng fᵢ · trọng số chung w',
     barrier: 'Bài toán thực tế có hàng triệu trạng thái, bảng Q không thể chứa hết hay khái quát hóa.',
-    coreIdea: 'Biểu diễn Q(s, a) = Σ wᵢ fᵢ(s, a) qua vài đặc trưng quan trọng để dùng lại cho mọi bản đồ mới.',
+    coreIdea: 'Biểu diễn Q(s, a) = Σ wᵢ fᵢ(s, a) qua vài đặc trưng quan trọng để chia sẻ kinh nghiệm giữa các trạng thái có đặc trưng tương tự.',
     part: 2,
   },
   {

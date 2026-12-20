@@ -95,7 +95,7 @@ function resetDemo() {
       {{
         winner === 'B'
           ? 'Đường B thắng lúc đầu vì ít được thử (n nhỏ nên k/n lớn). Bấm thử vài lần để xem k/n giảm dần.'
-          : 'Khi đã thử B đủ nhiều, k/n nhỏ lại nên tác tử tự quay về đường A có u cao hơn.'
+          : 'Bonus của B đã giảm: lúc này A có điểm cao hơn và được chọn.'
       }}
     </div>
   </div>

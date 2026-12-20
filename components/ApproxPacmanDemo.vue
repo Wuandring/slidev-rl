@@ -249,7 +249,7 @@ function isAgent(r: number, c: number): boolean {
           </div>
 
           <div class="ap-cmp-col ap-cmp-right">
-            <div class="ap-card-lbl" style="color: #004B8D;">Q Xấp Xỉ (Dùng chung w)</div>
+            <div class="ap-card-lbl" style="color: #004B8D;">Q xấp xỉ (w có sẵn)</div>
             <div class="ap-tabular-val fit-num">
               w = (0.5, {{ w1.toFixed(1) }}, {{ w2.toFixed(1) }})
             </div>

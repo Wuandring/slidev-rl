@@ -375,7 +375,7 @@ Người trình bày: Bùi Phương Nam · Thời lượng: 2.0 phút · Nguồn
   + V(C) = (9 + 9 + 9 − 11) / 4 = 16 / 4 = +4
 
 Lời dẫn:
-"Trong Passive Reinforcement Learning (học tăng cường thụ động), tác tử được giao sẵn chính sách cố định π ('along for the ride') và chỉ cần học giá trị trạng thái V^π(s) qua trải nghiệm thực tế.
+"Trong Passive Reinforcement Learning (đánh giá một policy cho sẵn), tác tử được giao sẵn chính sách cố định π ('along for the ride') và chỉ cần học giá trị trạng thái V^π(s) qua trải nghiệm thực tế.
 Với Direct Evaluation, mỗi lần đi qua trạng thái s, ta ghi lại tổng thưởng chiết khấu từ s tới cuối lượt rồi lấy trung bình cộng.
 (Bấm 'Lượt tiếp →' qua L1..L4 và thử nút 'Xem từng lượt' / 'Xem TB 4 lượt')
 Ở ô C (với γ = 1): Lượt 1, 2, 3 đều đạt +9, riêng Lượt 4 bị trượt sang A nhận −11, nên V(C) = (9 + 9 + 9 − 11)/4 = +4. Tương tự V(B) = +8, V(E) = −2, hoàn toàn không cần biết T hay R."
@@ -557,11 +557,11 @@ $$V^\pi(s) \leftarrow (1 - {\color{#004B8D}\alpha})\, V^\pi(s) + {\color{#004B8D
   <div class="fit-sym-item"><span class="fit-sym-key">y (sample)</span><span>Mẫu mục tiêu mới (nếu s′ kết thúc thì y = r)</span></div>
   <div class="fit-sym-item"><span class="fit-sym-key">α ∈ (0, 1]</span><span>Tốc độ học (learning rate): tỷ trọng tin vào mẫu mới</span></div>
   <div class="fit-sym-item"><span class="fit-sym-key">y − V<sup>π</sup>(s)</span><span>Sai số TD (TD error) giữa mẫu mới và dự đoán cũ</span></div>
-  <div class="fit-sym-item"><span class="fit-sym-key">Trọng số (1−α)ⁿ</span><span>Mẫu cũ mờ dần theo hàm mũ; giảm dần α giúp hội tụ</span></div>
+  <div class="fit-sym-item"><span class="fit-sym-key">Trọng số (1−α)ⁿ</span><span>Mẫu càng cũ có trọng số càng nhỏ khi α cố định</span></div>
 </div>
 
 <div class="fit-cue" style="margin-top: 18px;">
-  <strong>Exponential Moving Average (EMA):</strong> Ưu tiên mẫu gần đây và quên dần quá khứ xa (vốn dùng V<sup>π</sup>(s′) lúc đầu còn sai); giảm dần <strong>α</strong> giúp trung bình hội tụ.
+  <strong>Exponential Moving Average (EMA):</strong> Ưu tiên mẫu gần đây và quên dần quá khứ xa (vốn dùng V<sup>π</sup>(s′) lúc đầu còn sai); chọn lịch giảm <strong>α</strong> phù hợp để hội tụ.
 </div>
 
 <!--
@@ -570,8 +570,8 @@ Người trình bày: Bùi Phương Nam · Thời lượng: 2.0 phút · Nguồn
 Lời dẫn:
 "Về công thức, TD Learning gói gọn trong 2 bước:
 - Bước 1: Tính mẫu mục tiêu y = r + γ V^π(s') (trong slide CS188 ký hiệu là sample; nếu s' là trạng thái kết thúc thì y = r).
-- Bước 2: Nội suy giữa giá trị cũ và mẫu mới với tốc độ học α: (1−α)V^π(s) + α·y, viết tương đương là cộng thêm α nhân sai số TD (y − V^π(s)).
-Phép nội suy này chính là Exponential Moving Average (trung bình trượt hàm mũ): khi khai triển x̄_n = (1−α)x̄_{n−1} + α x_n, mẫu cách k bước bị nhân trọng số (1−α)^k nhỏ dần. Nhờ đó thuật toán tự quên các mẫu quá khứ xa (lúc V^π(s') còn rất sai), và khi giảm dần α theo thời gian thì ước lượng sẽ hội tụ."
+- Bước 2: Kết hợp giá trị cũ và mẫu mới với tốc độ học α: (1−α)V^π(s) + α·y, viết tương đương là cộng thêm α nhân sai số TD (y − V^π(s)).
+Cách kết hợp này gọi là Exponential Moving Average (EMA): với α cố định, mẫu càng cũ có trọng số càng nhỏ. Lịch giảm α còn cần thỏa điều kiện hội tụ, không chỉ đơn giản là giảm về 0."
 
 Chuyển tiếp → slide 15: "Hãy thử tính tay và chạy trực tiếp TD Learning trên Bản đồ Chữ thập để xem giá trị lan truyền ngược qua từng bước đi như thế nào."
 -->
@@ -766,18 +766,18 @@ section: "Phần 1 · Q-Learning"
     </defs>
     <rect x="20" y="16" width="440" height="128" rx="4" fill="#FFFFFF" stroke="#71717A" stroke-width="1.5" />
     <text x="240" y="52" text-anchor="middle" fill="#18181B" style="font-size: 23px; font-weight: 700;">1. Hành động thực tế lúc học</text>
-    <text x="240" y="88" text-anchor="middle" fill="#52525B" style="font-size: 20px;">Có thể đi dưới tối ưu (suboptimal) để dò đường</text>
+    <text x="240" y="88" text-anchor="middle" fill="#52525B" style="font-size: 20px;">Có thể thử hướng chưa tốt để dò đường</text>
     <text x="240" y="118" text-anchor="middle" fill="#52525B" style="font-size: 19px;">(chính sách hành vi đang thử nghiệm)</text>
     <line x1="470" y1="80" x2="554" y2="80" stroke="#004B8D" stroke-width="3" marker-end="url(#op-arr)" />
     <rect x="564" y="16" width="456" height="128" rx="4" fill="#F0F4F8" stroke="#004B8D" stroke-width="2" />
     <text x="792" y="52" text-anchor="middle" fill="#004B8D" style="font-size: 23px; font-weight: 700;">2. Mục tiêu cập nhật trong công thức</text>
     <text x="792" y="88" text-anchor="middle" fill="#18181B" style="font-size: 21px; font-weight: 700;">Luôn lấy max Q(s′, a′) tại trạng thái kế tiếp</text>
-    <text x="792" y="118" text-anchor="middle" fill="#004B8D" style="font-size: 19px;">Hội tụ về chính sách tối ưu π* (Off-Policy)</text>
+    <text x="792" y="118" text-anchor="middle" fill="#004B8D" style="font-size: 19px;">Học Q* khi đủ điều kiện hội tụ</text>
   </svg>
 
   <ul>
-    <li><strong>Off-policy learning:</strong> Q-Learning vẫn hội tụ về chính sách tối ưu ngay cả khi tác tử đang hành động dưới tối ưu (suboptimally).</li>
-    <li>Tách rời hành vi <strong>khám phá thực tế</strong> với mục tiêu <strong>max<sub>a′</sub> Q(s′, a′)</strong> đang được học.</li>
+    <li><strong>Off-policy:</strong> cách chọn hành động để lấy dữ liệu có thể khác với policy đang học.</li>
+    <li>Dù đi ngẫu nhiên, mục tiêu cập nhật vẫn dùng <strong>max<sub>a′</sub> Q(s′, a′)</strong>. Hội tụ cần các điều kiện ở slide sau.</li>
   </ul>
 </div>
 
@@ -785,8 +785,8 @@ section: "Phần 1 · Q-Learning"
 Người trình bày: Bùi Phương Nam · Thời lượng: 1.5 phút · Nguồn: L10 trang 37, L11 trang 6.
 
 Lời dẫn:
-"Kết quả rất đặc biệt được nhấn mạnh ở cuối bài giảng L10 là tính chất off-policy learning (tạm dịch: học ngoài chính sách).
-Ngay cả khi trong lúc học tác tử hành động dưới tối ưu (acting suboptimally) — chẳng hạn chọn bước ngẫu nhiên để thám hiểm — công thức cập nhật vẫn luôn lấy max_{a'} Q(s', a'), tức đánh giá theo hành động tốt nhất từ s' trở đi. Nhờ vậy bảng Q vẫn hội tụ về đúng Q* tối ưu."
+"Kết quả rất đặc biệt được nhấn mạnh ở cuối bài giảng L10 là off-policy learning: policy dùng để thu dữ liệu có thể khác policy mục tiêu.
+Ngay cả khi trong lúc học tác tử chưa chọn hành động tối ưu — chẳng hạn chọn bước ngẫu nhiên để thám hiểm — công thức cập nhật vẫn luôn lấy max_{a'} Q(s', a'), tức đánh giá theo hành động tốt nhất từ s' trở đi. Vì vậy Q-Learning có thể học Q* từ dữ liệu khám phá, khi thỏa các điều kiện hội tụ ở slide sau."
 
 Chuyển tiếp → slide 21: "Để tính chất off-policy đảm bảo hội tụ về Q* trên lý thuyết, quá trình khám phá và tốc độ học α phải thỏa những điều kiện (caveats) nào?"
 -->
@@ -801,7 +801,7 @@ section: "Phần 1 · Q-Learning"
   <div>
     <div class="fit-col-heading">Điều kiện hội tụ (Caveats)</div>
     <ul>
-      <li>Phải khám phá đủ nhiều (mọi cặp (s, a) được thăm đủ).</li>
+      <li>Mọi cặp (s, a) phải được thăm vô hạn lần trong giới hạn lý thuyết.</li>
       <li>Phải giảm dần α về đủ nhỏ theo thời gian...</li>
       <li>...nhưng không được giảm α quá nhanh.</li>
     </ul>
@@ -809,7 +809,7 @@ section: "Phần 1 · Q-Learning"
   <div class="fit-col-ruled">
     <div class="fit-col-heading">Hệ quả &amp; lưu ý thực tế</div>
     <ul>
-      <li>Ở giới hạn, cách chọn hành động không làm sai hội tụ.</li>
+      <li>Vẫn phải thu đủ dữ liệu cho mọi cặp (s, a).</li>
       <li>Thực tế ngừng khám phá sớm dễ kẹt đích phụ.</li>
       <li>Sang hàm xấp xỉ, bảo đảm hội tụ bảng không còn giữ nguyên.</li>
     </ul>
@@ -827,9 +827,12 @@ Lời dẫn:
 "Trên L10 trang 37, CS188 nêu rõ các điều kiện đi kèm (caveats) để Q-Learning dạng bảng hội tụ về chính sách tối ưu:
 1. Tác tử phải khám phá đủ nhiều (explore enough).
 2. Tốc độ học α cuối cùng phải giảm về đủ nhỏ, nhưng không được giảm quá nhanh.
-Khi thỏa các điều kiện đó, về mặt giới hạn việc bạn chọn hành động theo quy tắc nào cũng vẫn hội tụ về Q*! Tuy nhiên trong thời gian hữu hạn ngoài thực tế, cách khám phá sẽ quyết định học nhanh hay kẹt sớm — và khi chuyển sang xấp xỉ hàm ở Phần 2 thì bảo đảm hội tụ này cũng thay đổi."
+Trong MDP hữu hạn với thưởng bị chặn và γ < 1, các điều kiện chuẩn về số lần thăm và α cho phép Q-Learning dạng bảng hội tụ về Q*. Theo số lần cập nhật mỗi cặp, một điều kiện chuẩn là Σα = ∞ và Σα² < ∞. Tuy nhiên trong thời gian hữu hạn ngoài thực tế, cách khám phá sẽ quyết định học nhanh hay kẹt sớm — và khi chuyển sang xấp xỉ hàm ở Phần 2 thì bảo đảm hội tụ này cũng thay đổi."
 
 Chuyển tiếp → slide 22: "Trước khi khép lại Phần 1, mời cả lớp áp dụng công thức vừa học để tự tính nhanh một bước cập nhật Q-Learning."
+
+Giải thích khi được hỏi:
+Điều kiện trên là lý thuyết giới hạn. Demo dùng α=0.3 cố định và chỉ chạy 500 lượt, nên không dùng kết quả đó để chứng minh định lý hội tụ.
 -->
 
 ---
@@ -851,7 +854,7 @@ Người trình bày: Bùi Phương Nam · Thời lượng: 3.0 phút · Nguồn
   + Trường hợp (a) — s′ chưa kết thúc:
     · Bước 1: y = r + γ max_{a′} Q(s′, a′) = 4 + 0.9 × 6 = 4 + 5.4 = 9.4.
     · Bước 2: Q_mới = Q(s, a) + α (y − Q(s, a)) = 2 + 0.5 × (9.4 − 2) = 2 + 3.7 = 5.7.
-      (Hoặc tính theo nội suy: (1 − 0.5)×2 + 0.5×9.4 = 1.0 + 4.7 = 5.7.)
+      (Hoặc kết hợp giá trị cũ với mục tiêu mới: (1 − 0.5)×2 + 0.5×9.4 = 1.0 + 4.7 = 5.7.)
   + Trường hợp (b) — s′ là trạng thái kết thúc (terminal):
     · Bước 1: Không còn bước tương lai ⇒ y = r = 4.0.
     · Bước 2: Q_mới = 2 + 0.5 × (4.0 − 2) = 3.0.
@@ -860,7 +863,7 @@ Lời dẫn:
 "Trước khi khép lại Phần 1, mời cả lớp thử tính nhẩm một bước cập nhật Q:
 Cho Q(s, a) = 2, vừa đi nhận r = 4, ô kế tiếp có max Q = 6; α = 0.5, γ = 0.9 và s' chưa kết thúc.
 (Đợi lớp trả lời → bấm '1. Hiện Mục tiêu y →' ra 9.4 → bấm tiếp '2. Hiện Q mới →' ra 5.7)
-Hai lỗi hay gặp nhất là quên nhân γ = 0.9 vào max Q, hoặc gán thẳng Q = 9.4 mà quên nội suy với α = 0.5.
+Hai lỗi hay gặp nhất là quên nhân γ = 0.9 vào max Q, hoặc gán thẳng Q = 9.4 mà quên chỉ sửa một phần sai số theo α = 0.5.
 (Bấm 'Đổi: s′ kết thúc') Khi s' là trạng thái terminal thì không cộng phần tương lai, mục tiêu y chỉ còn 4.0 và Q mới là 3.0."
 
 Chuyển tiếp → slide 23: "Sau khi nắm vững phép cập nhật Q-Learning dạng bảng, hãy nhìn lại cây kỹ năng để thấy hai bài toán thực tế mở ra Phần 2."
@@ -923,7 +926,7 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.5 phút · N
 - Lời giải từng bước:
   + Tới Đích nhỏ (5, 4): (3,1) → (4,1) → (5,1) → (5,2) → (5,3) → (5,4) gồm 5 bước (4 bước thường −1, bước thứ 5 vào đích +6) ⇒ Tổng thưởng = 4×(−1) + 6 = +2.
   + Tới Kho báu (1, 5): (3,1) → (2,1) → (1,1) → (1,2) → (1,3) → (1,4) → (1,5) gồm 6 bước (5 bước thường −1, bước thứ 6 vào đích +20) ⇒ Tổng thưởng tối ưu = 5×(−1) + 20 = +15.
-  (Nếu tính tổng thưởng chiết khấu với γ = 0.95 tại S cho lộ trình tối ưu 6 bước: −1 − 0.95 − 0.95² − 0.95³ − 0.95⁴ + 0.95⁵×20 ≈ 11.37.)
+  (Nếu tính tổng thưởng chiết khấu với γ = 0.95 tại S cho lộ trình tối ưu 6 bước: −1 − 0.95 − 0.95² − 0.95³ − 0.95⁴ + 0.95⁵×20 ≈ 10.95.)
 
 Lời dẫn:
 (Bấm vào từng nút chú giải bên phải để làm sáng các ô trên lưới)
@@ -1009,7 +1012,7 @@ section: "Phần 2 · Chiến lược học"
 </div>
 
 <!--
-Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.5 phút · Nguồn: L10 trang 32, L11 trang 8.
+Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.0 phút · Nguồn: L10 trang 32, L11 trang 8.
 
 Lời dẫn:
 "Ở demo vừa rồi, pha ① chọn hành động lúc ghi 'Khai thác (Q cao nhất)', lúc ghi 'Khám phá (ngẫu nhiên)'. Đó chính là bài toán đầu tiên của Phần 2: đánh đổi giữa Exploration (khám phá) và Exploitation (khai thác).
@@ -1045,7 +1048,7 @@ section: "Phần 2 · Chiến lược học"
   </svg>
 
   <div class="fit-cue">
-    Ví dụ <strong>ε = 0.2</strong>: 20% số bước tác tử thử ngẫu nhiên để mở đường, 80% còn lại đi theo <strong>Q(s, a)</strong> cao nhất hiện có. Hãy kiểm nghiệm trên Gridworld.
+    Ví dụ <strong>ε = 0.2</strong>: Mỗi bước có xác suất 20% chọn ngẫu nhiên, 80% chọn hành động có <strong>Q(s, a)</strong> cao nhất. Hãy kiểm nghiệm trên Gridworld.
   </div>
 </div>
 
@@ -1054,9 +1057,12 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.0 phút · N
 
 Lời dẫn:
 "Ở mỗi bước thời gian, ε-greedy hoạt động như tung một đồng xu thiên lệch: với xác suất nhỏ ε thì hành động ngẫu nhiên, với xác suất lớn 1 − ε thì hành động theo chính sách tốt nhất hiện tại argmax_a Q(s, a).
-Để quan sát rõ tác động của ε, ta đưa Q-Learning vào môi trường Gridworld 5×5 Hai Đích."
+Ta quay lại Gridworld vừa xem để so sánh tác động của các mức ε."
 
 Chuyển tiếp → slide 29: "Quay lại Gridworld: lặp lại phép cập nhật suốt 500 lượt với ε = 0, 0.2 và 0.8 thì chính sách và đường thưởng khác nhau thế nào?"
+
+Giải thích khi được hỏi:
+Với 4 hành động và chỉ một hành động có Q cao nhất, ε=0.2 cho xác suất chọn hành động đó là 0.8+0.2/4=0.85. Nhánh ngẫu nhiên vẫn có thể chọn trúng hướng tốt nhất. Nếu nhiều hướng cùng Q cao nhất, Gridworld chọn ngẫu nhiên giữa chúng (tie-breaking). ε=0 vì vậy vẫn có thể có lựa chọn ngẫu nhiên khi Q bằng nhau.
 -->
 
 ---
@@ -1070,10 +1076,10 @@ section: "Phần 2 · Demo Gridworld"
 <GridWorldDemo mode="trainer" />
 
 <!--
-Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 3.0 phút · Nguồn: L11 trang 6, 9; mô phỏng deterministic từ lib/rl-engine.ts (seed = 42, 500 lượt).
+Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 2.5 phút · Nguồn: L11 trang 6, 9; mô phỏng deterministic từ lib/rl-engine.ts (seed = 42, 500 lượt).
 
 Đề bài đầy đủ & lời giải tính tay / kết quả đối chiếu từ engine:
-- Dữ kiện: Huấn luyện 500 lượt trên Gridworld 5×5 (α = 0.3, γ = 0.95, seed = 42), sau đó đóng băng bảng Q và đánh giá chính sách tham lam (ε = 0, không cập nhật Q) với lần lượt ε = 0, ε = 0.2 và ε = 0.8.
+- Dữ kiện: Huấn luyện 500 lượt trên Gridworld 5×5 (α = 0.3, γ = 0.95, seed = 42), sau đó đóng băng bảng Q và đánh giá bằng cách luôn chọn Q cao nhất (ε = 0, không cập nhật Q) với lần lượt ε = 0, ε = 0.2 và ε = 0.8.
 - Lời giải & phân tích kết quả:
   + Với ε = 0 (chỉ khai thác): Khi các ô đã đi bị trừ −0.3, Robot dạt xuống nhánh dưới, tình cờ chạm Đích nhỏ +6 trước rồi khóa chặt vào đường 5 bước đó ⇒ Đánh giá: 5 bước, tổng thưởng 4×(−1) + 6 = +2 (bỏ lỡ Kho báu +20).
   + Với ε = 0.2 (cân bằng): 20% bước khám phá giúp Robot vượt lên nhánh trên tìm ra Kho báu +20 ⇒ Đánh giá: 6 bước tối ưu, tổng thưởng 5×(−1) + 20 = +15; đường thưởng lúc học ổn định dương (TB 50 lượt cuối = +12.14).
@@ -1096,7 +1102,7 @@ section: "Phần 2 · Hàm khám phá"
 
 <div class="fit-center-stage" style="gap: 20px;">
   <div style="padding: 14px 20px; border-left: 3px solid #9E2A2B; background: #F9ECEC; font-size: 23px;">
-    <strong>Vấn đề từ Demo (ε cố định):</strong> Dù đã khám phá hết bản đồ, tác tử vẫn tiếp tục đi ngẫu nhiên (thrashing around) và rơi bẫy −20 sau khi học xong.
+    <strong>Vấn đề từ Demo (ε cố định):</strong> Dù đã biết đường tốt, robot vẫn chọn ngẫu nhiên với xác suất ε ở mỗi bước và có thể rơi bẫy −20.
   </div>
 
   <div class="fit-two-col">
@@ -1111,29 +1117,29 @@ section: "Phần 2 · Hàm khám phá"
     <div class="fit-col-ruled">
       <div class="fit-col-heading">Hướng 2: Exploration Functions</div>
       <ul>
-        <li>Ưu tiên vùng <strong>chưa xác lập rõ</strong> mức độ tốt/xấu.</li>
-        <li>Tránh thử lại nơi đã biết chắc là bẫy.</li>
-        <li>Tự động ngừng khám phá khi đã thăm đủ nhiều.</li>
+        <li>Ưu tiên hành động <strong>còn ít dữ liệu</strong>.</li>
+        <li>Giảm ưu tiên cho hướng đã thử nhiều và có Q thấp.</li>
+        <li>Bonus giảm khi số lần thử tăng.</li>
       </ul>
     </div>
   </div>
 </div>
 
 <!--
-Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.5 phút · Nguồn: L11 trang 9, 12.
+Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.0 phút · Nguồn: L11 trang 9, 12.
 
 Lời dẫn:
 "CS188 gọi hạn chế của hành động ngẫu nhiên ε cố định là 'keep thrashing around once learning is done': dù đã học xong chính sách tối ưu, tác tử vẫn cứ tung đồng xu nhảy vào bẫy.
 Có hai giải pháp trên L11 trang 9 và 12:
 - Giải pháp 1: giảm dần ε theo thời gian (lower ε over time).
-- Giải pháp 2 có định hướng hơn: dùng Exploration Functions (hàm khám phá) — chỉ ưu tiên khám phá những khu vực chưa biết rõ là xấu, rồi tự động dừng khám phá khi đã đủ thông tin."
+- Giải pháp 2 có định hướng hơn: dùng Exploration Functions (hàm khám phá) — cộng bonus cho hành động ít được thử. Khi số lần thử tăng, bonus giảm và Q có ảnh hưởng lớn hơn đến lựa chọn."
 
 Chuyển tiếp → slide 31: "Hàm khám phá f(u, n) tính mức độ lạc quan bằng công thức nào và làm sao lan truyền 'điểm thưởng tò mò' về các ô đi trước?"
 -->
 
 ---
 layout: default
-title: "Hàm khám phá f(u, n) và cập nhật Q có lan truyền"
+title: "Hàm khám phá và Modified Q-Update"
 section: "Phần 2 · Hàm khám phá"
 ---
 
@@ -1154,7 +1160,7 @@ $$f(u, n) = u + {\color{#004B8D} \frac{k}{n}} \qquad (n > 0)$$
   </div>
   <div class="fit-col-ruled fit-katex-xs">
     <div class="fit-col-heading" style="margin-bottom: 10px !important;">Modified Q-Update</div>
-    <div style="font-size: 20px; color: #52525B; margin-bottom: 8px;">Thay max Q bằng max f (←<sub>α</sub> là nội suy tốc độ α):</div>
+    <div style="font-size: 20px; color: #52525B; margin-bottom: 8px;">Thay max Q bằng max f, rồi cập nhật Q với α:</div>
   <div style="padding: 6px 12px; background: #F0F4F8; border-left: 3px solid #004B8D;">
 
 $$Q(s, a) \leftarrow_\alpha r + \gamma \max_{a'} {\color{#004B8D} f}\big(Q(s', a'),\, N(s', a')\big)$$
@@ -1171,11 +1177,14 @@ $$Q(s, a) \leftarrow_\alpha r + \gamma \max_{a'} {\color{#004B8D} f}\big(Q(s', a
 Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 2.0 phút · Nguồn: L11 trang 12.
 
 Lời dẫn:
-"Hàm khám phá f(u, n) nhận vào ước lượng giá trị u và số lần ghé thăm n, trả về một độ hữu dụng lạc quan (optimistic utility), ví dụ f(u, n) = u + k/n với hằng số k > 0.
-Điểm tinh tế nhất trên L11 trang 12 là Modified Q-Update (ký hiệu ←_α viết tắt cho trung bình trượt với tốc độ α): ta thay max_{a'} Q(s', a') ở trạng thái kế tiếp bằng max_{a'} f(Q(s', a'), N(s', a')).
+"Hàm khám phá chấm mỗi hành động bằng Q cộng bonus: f(u, n) = u + k/n, với u là Q hiện tại và n là số lần cặp (s,a) đã được thử. n nhỏ thì bonus lớn. Đây là optimistic utility: cộng thêm điểm để khuyến khích thử hướng còn ít dữ liệu, không phải thưởng môi trường trả thêm.
+Điểm tinh tế nhất trên L11 trang 12 là Modified Q-Update (ký hiệu ←_α nghĩa là Q_mới = Q_cũ + α(y − Q_cũ)): ta thay max_{a'} Q(s', a') ở trạng thái kế tiếp bằng max_{a'} f(Q(s', a'), N(s', a')).
 Nhờ vậy, điểm thưởng 'bonus' k/n không chỉ có tác dụng ở một ô cục bộ, mà còn lan truyền ngược về các trạng thái phía trước để dẫn đường cho tác tử đi tới vùng chưa từng khám phá."
 
 Chuyển tiếp → slide 32: "Khi một nhánh kém hơn được cộng thưởng k/n lớn lúc đầu, quá trình thử nghiệm sẽ tự động giảm k/n và trả lại ngôi thắng cho nhánh tốt như thế nào?"
+
+Giải thích khi được hỏi:
+Nếu n=0, không chia k/n. Engine gán điểm 25 cho cặp chưa thử, dùng k=20 và giới hạn điểm trong mục tiêu ở 25. Khi s′ kết thúc vẫn lấy y=r. Bonus nằm trong target nên trong lúc học Q còn chịu ảnh hưởng của bonus, khác với Q-Learning chỉ dùng thưởng môi trường. Đây là ví dụ exploration function, không phải công thức UCB chuẩn hay bảo đảm regret tối ưu.
 -->
 
 ---
@@ -1203,14 +1212,14 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.5 phút · N
 Lời dẫn:
 "(Bấm 'Thử đường đang thắng' từng lần trên demo)
 Ban đầu Đường B có ước lượng Q hiện tại u = 2 thấp hơn Đường A (u = 4), nhưng mới thử n = 1 lần nên điểm thưởng k/n = +10 rất dài, kéo f_B = 12 vượt lên trên f_A = 5.
-Mỗi lần thử thêm Đường B, n tăng lên 2, 3 rồi 4 làm phần k/n co ngắn lại (10 → 5 → 3.33 → 2.5). Tới n_B = 4, f_B = 4.50 thấp hơn f_A = 5.00: Đường A tự động thắng lại và tác tử dừng phí bước vào B."
+Mỗi lần thử thêm Đường B, n tăng lên 2, 3 rồi 4 làm phần k/n co ngắn lại (10 → 5 → 3.33 → 2.5). Tới n_B = 4, f_B = 4.50 thấp hơn f_A = 5.00: Đường A được chọn ở thời điểm này. Nếu tiếp tục bấm, số lần thử của A cũng tăng nên lựa chọn còn có thể thay đổi."
 
 Chuyển tiếp → slide 33: "Cả khám phá ngẫu nhiên và hàm khám phá cuối cùng đều tìm ra chính sách tối ưu — vậy ta dùng thước đo nào để định lượng tổng chi phí sai lầm trong lúc học?"
 -->
 
 ---
 layout: default
-title: "Regret: Chi phí sai lầm trong quá trình học"
+title: "Regret: Tổng thưởng bỏ lỡ khi học"
 section: "Phần 2 · Regret"
 ---
 
@@ -1225,14 +1234,14 @@ section: "Phần 2 · Regret"
       <text x="148" y="179" text-anchor="middle" fill="#004B8D" style="font-size: 22px; font-weight: 700;">Đạt được = 9</text>
       <rect x="284" y="150" width="172" height="44" rx="2" fill="#FFFFFF" stroke="#9E2A2B" stroke-width="1.5" stroke-dasharray="6 4" />
       <text x="370" y="179" text-anchor="middle" fill="#9E2A2B" style="font-size: 22px; font-weight: 700;">Regret = 6</text>
-      <text x="16" y="238" fill="#52525B" style="font-size: 19px; font-weight: 500;">Regret = Thưởng (kỳ vọng) tối ưu − Thưởng (kỳ vọng) lúc học</text>
+      <text x="16" y="238" fill="#52525B" style="font-size: 19px; font-weight: 500;">Regret = Thưởng tối ưu − Thưởng lúc học</text>
     </svg>
   </div>
   <div class="fit-col-ruled">
-    <div class="fit-col-heading">Tổng chi phí sai lầm (Mistake Cost)</div>
+    <div class="fit-col-heading">Phần thưởng bỏ lỡ khi học</div>
     <ul>
-      <li>Khám phá ngẫu nhiên và hàm khám phá đều học tới <strong>π*</strong>, nhưng khám phá ngẫu nhiên có <strong>Regret cao hơn</strong>.</li>
-      <li>Giảm Regret đòi hỏi không chỉ học ra tối ưu, mà còn <strong>học một cách tối ưu</strong>.</li>
+      <li>Hai cách học có thể cho cùng policy cuối cùng, nhưng tổng thưởng bỏ lỡ khi học khác nhau.</li>
+      <li>Regret đo <strong>tổng thưởng bỏ lỡ</strong> so với mốc tối ưu trong quá trình học.</li>
     </ul>
   </div>
 </div>
@@ -1247,7 +1256,7 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.5 phút · N
 Lời dẫn:
 "Trước khi đối chiếu 4 chiến lược, ta định nghĩa thước đo Regret (L11 trang 14).
 Ngay cả khi cuối cùng bạn học ra chính sách tối ưu π*, bạn vẫn mắc nhiều sai lầm trên đường học. Regret đo tổng chi phí sai lầm đó: hiệu giữa tổng phần thưởng (kỳ vọng) tối ưu và tổng phần thưởng (kỳ vọng) thực tế thu được trong quá trình học.
-Ví dụ kinh điển của CS188: khám phá ngẫu nhiên và hàm khám phá f(u, n) đều hội tụ về π*, nhưng khám phá ngẫu nhiên chịu Regret lớn hơn nhiều. Giờ ta kiểm chứng ngay bằng thực nghiệm."
+Ý của ví dụ CS188 là: dù cuối cùng tìm được cùng policy tốt, hai cách khám phá vẫn có thể trả chi phí học khác nhau. Thí nghiệm sau đo chênh lệch này trên một bản đồ và một seed cụ thể."
 
 Chuyển tiếp → slide 34: "Đặt cả 4 chiến lược lên cùng thí nghiệm 500 lượt trên Gridworld 5×5, sự chênh lệch về Regret và đường cong học cụ thể ra sao?"
 -->
@@ -1258,12 +1267,12 @@ title: "Thí nghiệm tổng hợp: So sánh 4 chiến lược khám phá"
 section: "Phần 2 · Thí nghiệm"
 ---
 
-<div class="fit-task"><b>Đề bài:</b> Sau 500 lượt (α = 0.3, γ = 0.95, k = 20, seed = 42), chiến lược nào đạt đích +15 với Regret tích lũy nhỏ nhất?</div>
+<div class="fit-task"><b>Đề bài:</b> Sau 500 lượt (α = 0.3, γ = 0.95, k = 20, seed = 42), chiến lược nào đạt tổng thưởng +15 khi đánh giá và có Regret nhỏ nhất?</div>
 
 <ExplorationLab />
 
 <!--
-Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 2.5 phút · Nguồn: Tổng hợp L11 trang 9, 12, 14; số liệu từ lib/rl-engine.ts (seed = 42, 500 lượt).
+Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 2.0 phút · Nguồn: Tổng hợp L11 trang 9, 12, 14; số liệu từ lib/rl-engine.ts (seed = 42, 500 lượt).
 
 Đề bài đầy đủ & lời giải tính tay / đối chiếu số liệu từ engine:
 - Dữ kiện: Chạy 4 chiến lược (ε = 0, ε = 0.2, ε = 0.8, và f(u, n) = u + k/n với k = 20, ngưỡng trần chưa thăm = 25) trên Gridworld 5×5 trong 500 lượt (α = 0.3, γ = 0.95, seed = 42). Mức thưởng tối ưu mỗi lượt là R* = +15 (6 bước tới Kho báu +20), nên Regret tích lũy thực nghiệm sau 500 lượt là Σ_{i=1..500} (15 − R_i).
@@ -1274,13 +1283,16 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 2.5 phút · N
   4. f(u, n) = u + k/n: Đánh giá = +15; TB 50 lượt cuối = 14.90 (tiệm cận mức tối ưu 15); Regret nhỏ nhất = 1,946 (thấp hơn ε = 0.8 gần 7.6 lần).
 
 Lời dẫn:
-"Đây là bảng đối chiếu công bằng cùng seed = 42 sau 500 lượt (bấm 'Xem chiến lược tiếp →' hoặc chọn từng dòng):
+"Đây là bảng đối chiếu cùng bản đồ và seed = 42 sau 500 lượt (bấm 'Xem chiến lược tiếp →' hoặc chọn từng dòng):
 - ε = 0: Chỉ khai thác nên kẹt ở đồng xu +6 (đánh giá chỉ +2, Regret 6,635).
 - ε = 0.2: Tìm ra Kho báu +20 (đánh giá +15), trung bình 50 lượt cuối 12.14, Regret 3,520.
 - ε = 0.8: Đánh giá cuối vẫn đạt +15 nhờ off-policy, nhưng lúc học cứ rơi bẫy −20 làm trung bình tụt xuống −13.66 và Regret lên tới 14,806.
-- f(u, n) = u + k/n: Vừa tìm ra +20 nhanh, tự dừng khám phá thừa để đạt trung bình 14.90, vừa có Regret thấp nhất chỉ 1,946."
+- f(u, n) = u + k/n: Vừa tìm ra +20 nhanh, giảm khám phá thừa để đạt trung bình 14.90, vừa có Regret thấp nhất chỉ 1,946."
 
 Chuyển tiếp → slide 35: "Nhánh trái về Khám phá & Regret đã hoàn tất — nhìn lên cây kỹ năng, thách thức nào đang chờ khi rời lưới 25 ô để sang không gian lớn?"
+
+Giải thích khi được hỏi:
+Ba cột cần phân biệt: đánh giá cuối dùng Q cố định và ε=0; TB 50 lượt cuối đo thưởng trong lúc vẫn học và khám phá; Regret cộng 15−R_i trên toàn bộ 500 lượt. Cùng seed giúp tái lập nhưng một seed không chứng minh f luôn tốt nhất. Muốn kết luận tổng quát cần nhiều seed và báo cáo độ biến thiên.
 -->
 
 ---
@@ -1351,7 +1363,7 @@ section: "Phần 2 · Approximate Q-Learning"
 Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.5 phút · Nguồn: L11 trang 15–17.
 
 Lời dẫn:
-"Trên Pacman (L11 trang 16–17), giả sử tác tử vừa học qua kinh nghiệm rằng trạng thái số 1 rất nguy hiểm. Nhưng với Q-Learning dạng bảng ngây thơ (naïve tabular Q-learning), chỉ cần mất đi đúng 1 chấm mồi ở góc xa (bàn 2) hay chuyển tình huống tương tự sang góc khác (bàn 3), nó hoàn toàn không biết gì cả!
+"Trên Pacman (L11 trang 16–17), giả sử tác tử vừa học qua kinh nghiệm rằng trạng thái số 1 rất nguy hiểm. Nhưng với Q-Learning dạng bảng, chỉ cần mất đi đúng 1 chấm mồi ở góc xa (bàn 2) hay chuyển tình huống tương tự sang góc khác (bàn 3), bảng Q chưa có kinh nghiệm riêng cho trạng thái mới đó.
 Trong bài toán thực tế, có quá nhiều trạng thái để ghé thăm hết lúc học hoặc chứa vừa bảng Q trong bộ nhớ. Thay vì học thuộc lòng từng trạng thái, ta cần khái quát hóa (generalize) từ một số ít trạng thái huấn luyện sang các tình huống mới tương tự."
 
 Chuyển tiếp → slide 37: "Muốn khái quát hóa kinh nghiệm giữa các bàn cờ tương tự nhau, ta phải mô tả trạng thái bằng đại lượng gì thay cho mã định danh rời rạc?"
@@ -1367,7 +1379,7 @@ section: "Phần 2 · Approximate Q-Learning"
   <div>
     <div class="fit-col-heading">Biểu diễn bằng vector đặc trưng</div>
     <p style="font-size: 23px !important; margin-bottom: 14px;">
-      Mô tả trạng thái <em>s</em> hoặc q-state <em>(s, a)</em> bằng các hàm đặc trưng <strong>f<sub>i</sub></strong> ánh xạ sang số thực (thường là 0/1):
+      Dùng các đặc trưng <strong>f<sub>i</sub></strong> để mô tả trạng thái <em>s</em> hoặc cặp <em>(s, a)</em> bằng vài con số:
     </p>
     <ul>
       <li>Khoảng cách tới con ma gần nhất</li>
@@ -1384,7 +1396,7 @@ section: "Phần 2 · Approximate Q-Learning"
       <div style="font-size: 21px; margin-top: 4px;">f₂(s, a) = 1 / (1 + khoảng cách tới ma)</div>
     </div>
     <div class="fit-cue" style="margin-top: 0;">
-      <strong>Câu hỏi từ CS188:</strong> Nếu đặt đặc trưng “có đúng hệt trạng thái trên slide này không?” (0/1) → quay lại bảng Q, mất khả năng khái quát!
+      <strong>Nếu mỗi cấu hình có một feature riêng?</strong> Chỉ feature của cấu hình đang gặp bằng 1, còn lại bằng 0. Kinh nghiệm vẫn lưu riêng từng cấu hình, giống bảng Q.
     </div>
   </div>
 </div>
@@ -1394,7 +1406,7 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.5 phút · N
 
 Lời dẫn:
 "Giải pháp (L11 trang 21) là biểu diễn dựa trên đặc trưng (Feature-Based Representations): mô tả mỗi trạng thái hoặc q-state (s, a) bằng một vector các hàm đặc trưng nhận giá trị thực — ví dụ khoảng cách tới ma gần nhất, khoảng cách tới mồi gần nhất, nghịch đảo bình phương khoảng cách tới mồi, hay cờ 0/1 cho biết Pacman có đang ở trong hầm không.
-CS188 đặt một ví dụ rất hóm hỉnh: nếu chọn đặc trưng là 'có đúng hệt trạng thái trên slide này không?', về mặt toán học đó chính là biểu diễn dạng bảng Q, không hề khái quát hóa được."
+Ví dụ CS188 muốn cảnh báo việc học thuộc từng cấu hình. Cụ thể, với mỗi cặp x=(s,a), đặt một feature riêng: f_x bằng 1 nếu đang xét đúng cặp x, còn lại bằng 0. Khi đó Q(s,a) chỉ bằng trọng số riêng của cặp đó, giống hệt bảng Q. Chỉnh trọng số này không giúp dự đoán cho cặp khác. Đây là biểu diễn one-hot, khác với feature dùng chung như khoảng cách tới ma."
 
 Chuyển tiếp → slide 38: "Khi đã trích xuất được các đặc trưng f_i(s, a), làm thế nào ghép chúng thành hàm ước lượng V(s) và Q(s, a)?"
 -->
@@ -1412,7 +1424,7 @@ $$Q(s, a) = w_0 f_0(s,a) + w_1 f_1(s,a) + \dots + w_n f_n(s,a) = \sum_i {\color{
 </div>
 
 <div class="fit-sym-grid" style="gap: 12px 40px;">
-  <div class="fit-sym-item"><span class="fit-sym-key">f₀(s, a) = 1</span><span>Đặc trưng nền (bias, tùy chọn)</span></div>
+  <div class="fit-sym-item"><span class="fit-sym-key">f₀(s, a) = 1</span><span>Bias: f₀ luôn bằng 1 (tùy chọn)</span></div>
   <div class="fit-sym-item"><span class="fit-sym-key">f₁(s, a)</span><span>Độ gần mồi (càng sát mồi → f₁ càng lớn)</span></div>
   <div class="fit-sym-item"><span class="fit-sym-key">f₂(s, a)</span><span>Độ gần ma (càng sát ma → f₂ càng lớn)</span></div>
   <div class="fit-sym-item"><span class="fit-sym-key">wᵢ</span><span>Trọng số học được, dùng chung cho mọi trạng thái</span></div>
@@ -1420,7 +1432,7 @@ $$Q(s, a) = w_0 f_0(s,a) + w_1 f_1(s,a) + \dots + w_n f_n(s,a) = \sum_i {\color{
 
 <div class="fit-two-col" style="margin-top: 18px; padding-top: 12px; border-top: 1px solid #E4E4E7;">
   <div style="font-size: 21px; line-height: 1.45;">
-    <strong style="color: #004B8D;">Ưu điểm:</strong> Toàn bộ kinh nghiệm được tóm gọn chỉ trong vài trọng số <strong>w</strong> giàu sức biểu đạt.
+    <strong style="color: #004B8D;">Ưu điểm:</strong> Các trạng thái dùng chung trọng số <strong>w</strong>, giúp chia sẻ kinh nghiệm.
   </div>
   <div class="fit-col-ruled" style="font-size: 21px; line-height: 1.45;">
     <strong style="color: #9E2A2B;">Nhược điểm:</strong> Các trạng thái có thể chia sẻ cùng đặc trưng nhưng giá trị thật lại rất khác nhau!
@@ -1432,10 +1444,13 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.5 phút · N
 
 Lời dẫn:
 "Với biểu diễn đặc trưng, ta viết hàm giá trị tuyến tính cho mọi trạng thái chỉ bằng vài trọng số (L11 trang 22): V(s) = Σ w_i f_i(s) hoặc Q(s, a) = Σ w_i f_i(s, a) (trong demo của nhóm dùng thêm hệ số nền w_0 f_0 với f_0 = 1).
-- Ưu điểm: toàn bộ kinh nghiệm của tác tử được nén gọn trong vài con số trọng số w dùng lại được trên mọi bản đồ.
+- Ưu điểm: toàn bộ kinh nghiệm của tác tử được nén gọn trong vài con số trọng số w có thể dùng cho các trạng thái mới với cùng cách tính đặc trưng.
 - Nhược điểm: hai trạng thái có giá trị thật hoàn toàn khác nhau nhưng nếu trùng vector đặc trưng thì sẽ bị hàm tuyến tính chấm cùng một điểm Q."
 
 Chuyển tiếp → slide 39: "Không còn bảng Q riêng cho từng ô nữa — mỗi khi nhận mẫu (s, a, r, s′), ta cập nhật các trọng số w_i theo công thức nào?"
+
+Giải thích khi được hỏi:
+Tuyến tính ở đây là tuyến tính theo trọng số w. Hàm feature có thể phi tuyến theo khoảng cách. Hai cặp (s,a) có cùng toàn bộ vector feature luôn nhận cùng Q với cùng bộ w.
 -->
 
 ---
@@ -1454,8 +1469,8 @@ $$Q(s, a) \leftarrow Q(s, a) + {\color{#004B8D}\alpha}\,\delta \qquad\Longrighta
 
 <div class="fit-sym-list">
   <div class="fit-sym-item"><span class="fit-sym-key">δ (difference)</span><span>Sai số giữa mục tiêu mới và dự đoán Q(s, a) (nếu s′ terminal thì δ = r − Q(s, a))</span></div>
-  <div class="fit-sym-item"><span class="fit-sym-key">fᵢ(s, a)</span><span>Chỉ chỉnh trọng số của đặc trưng đang bật (“quy trách nhiệm” theo độ lớn fᵢ)</span></div>
-  <div class="fit-sym-item"><span class="fit-sym-key">Cơ sở lý thuyết</span><span>Chính là hồi quy bình phương tối thiểu trực tuyến (online least squares)</span></div>
+  <div class="fit-sym-item"><span class="fit-sym-key">fᵢ(s, a)</span><span>Mức thay đổi wᵢ tỷ lệ với fᵢ; nếu fᵢ = 0 thì wᵢ giữ nguyên</span></div>
+  <div class="fit-sym-item"><span class="fit-sym-key">Cơ sở lý thuyết</span><span>Least Squares: điều chỉnh w để giảm sai số bình phương</span></div>
 </div>
 
 <!--
@@ -1464,7 +1479,7 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.5 phút · N
 Lời dẫn:
 "Trên L11 trang 23, Approximate Q-Learning giữ nguyên cách tính độ lệch difference (ký hiệu gọn là δ) giữa mục tiêu r + γ max_{a'} Q(s', a') và dự đoán hiện tại Q(s, a).
 Nhưng thay vì cộng α·δ vào một ô trong bảng Q, ta cập nhật từng trọng số: w_i ← w_i + α · δ · f_i(s, a).
-Diễn giải trực giác rất hay của CS188: nếu điều xấu bất ngờ xảy ra (δ < 0), thuật toán sẽ 'đổ lỗi' (blame) cho những đặc trưng nào đang bật (f_i > 0), làm giảm trọng số của chúng để tự động né mọi trạng thái khác mang cùng đặc trưng đó."
+Nếu kết quả kém hơn dự đoán, δ âm. Các trọng số có f_i > 0 sẽ giảm, với mức thay đổi tỷ lệ theo f_i. Tính δ từ bộ trọng số cũ một lần, rồi dùng cùng δ để cập nhật toàn bộ w. Các tình huống khác dùng chung trọng số cũng bị thay đổi điểm Q; điều này có thể giúp khái quát nhưng cũng có thể làm dự đoán kém đi ở nơi khác."
 
 Chuyển tiếp → slide 40: "Hãy áp dụng công thức w_i ← w_i + α · δ · f_i(s, a) để tự tính tay một bước cập nhật khi Pacman đụng phải ma."
 -->
@@ -1490,7 +1505,7 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 2.5 phút · N
   + Bước 2 (Cập nhật đồng thời từng w_i ← w_i + α · δ · f_i, với α · δ = 0.1 × (−10) = −1):
     · w_0 ← 1 + (−1)×1 = 0        (f_0 = 1 ⇒ giảm 1.0)
     · w_1 ← 2 + (−1)×0 = 2        (f_1 = 0 ⇒ không liên quan tới mồi nên giữ nguyên!)
-    · w_2 ← −0.5 + (−1)×2 = −2.5  (f_2 = 2 đang bật mạnh ⇒ bị phạt nặng nhất!)
+    · w_2 ← −0.5 + (−1)×2 = −2.5  (f_2 = 2 ⇒ trọng số giảm 2.0)
   + Bước 3 (Kiểm tra Q mới tại f = (1, 0, 2)):
     Q_mới = 0×1 + 2×0 + (−2.5)×2 = −5.0.
   (Đối chiếu thêm ví dụ gốc L11 trang 24: Q = 4.0 f_DOT − 1.0 f_GST, đi NORTH có f_DOT = 0.5, f_GST = 1.0 ⇒ Q = +1; bị bắt r = −500, Q(s′, ·) = 0 ⇒ difference = −501; cập nhật với α ≈ 0.004 cho hàm mới Q = 3.0 f_DOT − 3.0 f_GST — trọng số ma cũng giảm mạnh gấp ba lần!)
@@ -1501,9 +1516,12 @@ Ban đầu w = (1, 2, −0.5), tại tình huống sát ma f = (1, 0, 2) nên Q 
 (Bấm nút chính 3 lần liên tiếp)
 - Bước 1: y = −10 nên sai số δ = −10 − 0 = −10.
 - Bước 2: Sửa đồng thời cả vector w: w_0 giảm từ 1 về 0; w_1 có f_1 = 0 nên đứng nguyên bằng 2; còn w_2 có f_2 = 2 nên bị phạt mạnh từ −0.5 xuống −2.5!
-- Bước 3: Q tại f = (1, 0, 2) tụt xuống −5.0 — từ nay gặp ma ở bất kỳ bản đồ nào Pacman cũng tự biết né."
+- Bước 3: Q tại cùng f = (1, 0, 2) giảm xuống −5.0. Các tình huống dùng chung trọng số cũng được chấm điểm lại; chưa thể kết luận Pacman luôn né được ma trên mọi bản đồ."
 
 Chuyển tiếp → slide 41: "Đem một bộ trọng số w cố định sang bản đồ chưa từng gặp bao giờ, Pacman khái quát hóa ra sao và khi nào hai đặc trưng khoảng cách bị đánh lừa?"
+
+Giải thích khi được hỏi:
+Đây là ví dụ số riêng: f₂=2 không dùng định nghĩa 1/(1+d) ở Mini-Pacman, vốn tối đa 1. Trên chính mẫu này ΔQ=αδΣf_i²=0.1×(−10)×5=−5; không dùng nhầm quy tắc sửa một ô bảng Q để suy ra Q mới bằng −1.
 -->
 
 ---
@@ -1517,7 +1535,7 @@ section: "Phần 2 · Demo Pacman"
 <ApproxPacmanDemo />
 
 <!--
-Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 3.0 phút · Nguồn: L11 trang 17, 21–24 (mô phỏng Mini-Pacman từ lib/approx-q.ts).
+Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 2.5 phút · Nguồn: L11 trang 17, 21–24 (mô phỏng Mini-Pacman từ lib/approx-q.ts).
 
 Đề bài đầy đủ & lời giải tính tay (khớp chính xác lib/approx-q.ts):
 - Dữ kiện: Hàm Q(s, a) = w_0·1 + w_1·f_1 + w_2·f_2 với w = (0.5, 4.0, −5.0), trong đó f_1 = 1/(1 + d_mồi), f_2 = 1/(1 + d_ma) tính bằng khoảng cách Manhattan từ ô dự kiến bước tới.
@@ -1533,7 +1551,7 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 3.0 phút · N
   2. Trên tab "Hạn chế: Ngõ cụt" — Pacman ở (2, 2), Mồi ở (2, 4), Ma ở (2, 0), tường vây kín ô (1, 2) thành ngõ cụt và chắn ô (2, 3):
      + Đi Lên tới (1, 2) (ngõ cụt): d_mồi = |1−2| + |2−4| = 3 ⇒ f_1 = 0.25; d_ma = |1−2| + |2−0| = 3 ⇒ f_2 = 0.25 ⇒ Q = 0.5 + 4(0.25) − 5(0.25) = +0.25.
      + Đi Xuống tới (3, 2) (đường mở): d_mồi = |3−2| + |2−4| = 3 ⇒ f_1 = 0.25; d_ma = |3−2| + |2−0| = 3 ⇒ f_2 = 0.25 ⇒ Q = +0.25.
-     ⇒ Hai trạng thái có giá trị thật trái ngược nhưng trùng hệt vector đặc trưng (1, 0.25, 0.25), minh họa đúng nhược điểm trên L11 trang 22!
+     ⇒ Hai hướng có cấu trúc đường đi khác nhau nhưng cùng vector đặc trưng (1, 0.25, 0.25), nên hàm Q này không phân biệt được chúng. Chưa thể suy ra giá trị tối ưu thật chỉ từ hai khoảng cách.
 
 Lời dẫn:
 "Trên mô phỏng Mini-Pacman đo hai tia khoảng cách Manhattan tới Mồi (xanh lá) và Ma (đỏ) với w = (0.5, 4.0, −5.0):
@@ -1542,11 +1560,14 @@ Lời dẫn:
 3. Mở tab 'Hạn chế: Ngõ cụt': cả hướng Lên (vào hẻm cụt) và Xuống (đường thông) đều có f_1 = 0.25, f_2 = 0.25 nên Q cùng bằng +0.25! Thiếu đặc trưng nhận diện ngõ cụt thì hàm tuyến tính không phân biệt được."
 
 Chuyển tiếp → slide 42: "Vì sao quy tắc cập nhật w_i ← w_i + α · δ · f_i(s, a) lại có dạng nhân với f_i — cơ sở toán học Least Squares đứng sau nó là gì?"
+
+Giải thích khi được hỏi:
+Demo này dùng w=(0.5,4,−5) có sẵn và không tự huấn luyện w khi bấm Tự đi. Khoảng cách Manhattan bằng |Δhàng|+|Δcột|, chưa tính đường vòng qua tường. Nếu nhiều hướng hợp lệ cùng Q cao nhất, demo lấy hướng xét trước. Khi thử w₂=0, đặt lại bản đồ trước khi bấm Tự đi. Ngõ cụt là ví dụ thiếu thông tin về tường: không khẳng định hai giá trị tối ưu trái dấu chỉ từ hai khoảng cách.
 -->
 
 ---
 layout: default
-title: "Cơ sở toán học: Least Squares và Gradient Descent"
+title: "Least Squares và Gradient Descent"
 section: "Phần 2 · Lý thuyết xấp xỉ"
 ---
 
@@ -1578,7 +1599,7 @@ $$w_i \leftarrow w_i + {\color{#004B8D}\alpha}\,\big(y - Q(s, a)\big)\, f_i(s, a
 
   </div>
     <p style="font-size: 21px !important; color: #52525B !important; line-height: 1.45 !important;">
-      Với mục tiêu <em>y = r + γ max Q(s′, a′)</em>, cập nhật <em>w</em> chính là một bước <strong>gradient descent</strong> trực tuyến trên hàm sai số bình phương <em>L(w)</em>.
+      Giữ <em>y</em> cố định trong bước đạo hàm. Cập nhật <em>w</em> theo hướng giảm sai số bình phương, gọi là <strong>semi-gradient</strong>.
     </p>
   </div>
 </div>
@@ -1589,7 +1610,7 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.5 phút · N
 Lời dẫn:
 "Quy tắc sửa trọng số w_i ← w_i + α · δ · f_i không phải quy tắc gán cảm tính, mà xuất phát trực tiếp từ bài toán bình phương tối thiểu (Least Squares, L11 trang 26–29).
 Xét một điểm dữ liệu với giá trị mục tiêu (target) y = r + γ max_{a'} Q(s', a') và dự đoán (prediction) Q(s, a) = Σ_k w_k f_k(s, a). Sai số bình phương trên điểm đó là error(w) = L(w) = 1/2 (y − Σ_k w_k f_k)².
-Lấy đạo hàm riêng ∂L/∂w_i ta được −(y − Q(s, a)) f_i(s, a). Thực hiện một bước gradient descent w_i ← w_i − α · ∂L/∂w_i cho ra chính xác công thức cập nhật của Approximate Q-Learning!"
+Giữ y cố định, lấy đạo hàm riêng ∂L/∂w_i ta được −(y − Q(s, a)) f_i(s, a). Khi đạo hàm, ta giữ y cố định dù y cũng dùng Q ở bước sau. Vì chỉ lấy đạo hàm qua dự đoán hiện tại, đây là semi-gradient. Nó cho ra công thức w_i ← w_i + αδf_i; không phải bảo đảm toàn bộ Q-Learning xấp xỉ luôn hội tụ."
 
 Chuyển tiếp → slide 43: "Từ góc nhìn hồi quy tuyến tính và đa thức, điều gì xảy ra nếu ta thiết kế quá ít đặc trưng hoặc nhồi quá nhiều đặc trưng bậc cao?"
 -->
@@ -1611,14 +1632,14 @@ section: "Phần 2 · Lý thuyết xấp xỉ"
       <circle cx="230" cy="72" r="5.5" fill="#18181B" />
       <circle cx="355" cy="62" r="5.5" fill="#18181B" />
       <text x="395" y="160" text-anchor="end" fill="#9E2A2B" style="font-size: 19px; font-weight: 700;">Overfitting (đa thức bậc 15)</text>
-      <text x="395" y="42" text-anchor="end" fill="#004B8D" style="font-size: 19px; font-weight: 700;">Giới hạn dung lượng vừa đủ</text>
+      <text x="395" y="42" text-anchor="end" fill="#004B8D" style="font-size: 19px; font-weight: 700;">Mô hình ít linh hoạt hơn</text>
     </svg>
   </div>
   <div class="fit-col-ruled">
     <ul>
       <li><strong>Thiếu đặc trưng</strong>: như ví dụ Ngõ cụt, hai tình huống khác bản chất bị gộp chung giá trị Q.</li>
-      <li><strong>Overfitting (quá khớp)</strong>: dung lượng mô hình quá lớn bám theo nhiễu mẫu cũ, mất khả năng khái quát.</li>
-      <li>Giới hạn dung lượng (limiting capacity) với bộ đặc trưng gọn giúp khái quát tốt hơn.</li>
+      <li><strong>Overfitting (quá khớp)</strong>: mô hình quá linh hoạt có thể khớp cả nhiễu của dữ liệu học, rồi dự đoán kém trên dữ liệu mới.</li>
+      <li>Chọn đặc trưng phù hợp và kiểm tra trên trạng thái chưa dùng để học.</li>
     </ul>
   </div>
 </div>
@@ -1627,8 +1648,8 @@ section: "Phần 2 · Lý thuyết xấp xỉ"
 Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.0 phút · Nguồn: L11 trang 22, 30.
 
 Lời dẫn:
-"Ở ví dụ Ngõ cụt vừa rồi, ta thấy rủi ro khi thiếu đặc trưng quan trọng. Nhưng nếu vì thế mà đưa vào mô hình dung lượng quá lớn (như đa thức bậc 15 trên L11 trang 30 — 'Overfitting: Why Limiting Capacity Can Help*') thì sao?
-Mô hình sẽ rơi vào hiện tượng overfitting (quá khớp): uốn lượn qua mọi nhiễu ngẫu nhiên trên các trạng thái đã gặp, nhưng dự đoán sai lệch nặng khi sang trạng thái mới. Bởi vậy việc giới hạn dung lượng ở một bộ đặc trưng cốt lõi chính là chìa khóa giúp bảng Q hàng triệu ô được thay bằng vài trọng số mà vẫn khái quát tốt."
+"Ở ví dụ Ngõ cụt vừa rồi, ta thấy rủi ro khi thiếu đặc trưng quan trọng. Nhưng nếu vì thế mà dùng mô hình quá linh hoạt so với lượng dữ liệu (như đa thức bậc 15 trên L11 trang 30 — 'Overfitting: Why Limiting Capacity Can Help*') thì sao?
+Mô hình có thể bị overfitting (quá khớp): uốn lượn qua mọi nhiễu ngẫu nhiên trên các trạng thái đã gặp, nhưng dự đoán sai lệch nặng khi sang trạng thái mới. Model capacity là khả năng biểu diễn của mô hình, không phải dung lượng bộ nhớ. Cần chọn mức độ linh hoạt phù hợp: quá đơn giản sẽ thiếu khả năng biểu diễn, quá linh hoạt so với dữ liệu có thể khớp nhiễu."
 
 Chuyển tiếp → slide 44: "Ngay cả khi hàm Q xấp xỉ không đoán sát từng con số phần thưởng, liệu ta có thể tinh chỉnh trực tiếp trọng số w để tối đa hóa kết quả thắng cuộc không?"
 -->
@@ -1654,9 +1675,9 @@ section: "Phần 2 · Mở rộng"
   <div class="fit-col-ruled">
     <div class="fit-col-heading">Hill Climbing trên trọng số &amp; khó khăn</div>
     <ul>
-      <li>Khởi đầu từ nghiệm khá (như Q-Learning), rồi <strong>hill climbing</strong>: nhích từng <em>wᵢ</em> lên/xuống để tìm chính sách thưởng cao hơn.</li>
+      <li>Khởi đầu từ bộ trọng số đã cho kết quả khá, rồi <strong>hill climbing</strong>: nhích từng <em>wᵢ</em> lên/xuống để tìm chính sách thưởng cao hơn.</li>
       <li><strong>Khó 1:</strong> Phải chạy rất nhiều lượt mẫu mới biết chính sách có thật sự tốt lên không.</li>
-      <li><strong>Khó 2:</strong> Bất khả thi nếu có quá nhiều đặc trưng (cần thuật toán đổi nhiều tham số cùng lúc).</li>
+      <li><strong>Khó 2:</strong> Tốn nhiều lần chạy thử khi số trọng số lớn.</li>
     </ul>
   </div>
 </div>
@@ -1667,7 +1688,7 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.5 phút · N
 Lời dẫn:
 "Phần mở rộng cuối cùng của Lecture 11 là Policy Search (L11 trang 31–33).
 Vấn đề thực tế là: chính sách dựa trên đặc trưng hoạt động tốt nhất nhiều khi không phải là hàm xấp xỉ V hay Q sát nhất! Ưu tiên của Q-Learning là làm giá trị Q thật sát (modeling), trong khi ưu tiên của chọn hành động chỉ là xếp đúng thứ tự cao thấp giữa các Q-values (prediction).
-Vì vậy Policy Search học trực tiếp chính sách tối đa hóa phần thưởng: xuất phát từ một hàm Q tuyến tính tạm ổn, ta tinh chỉnh bằng leo đồi (hill climbing) — nhích từng trọng số w_i lên xuống và kiểm tra xem chính sách có tốt hơn không.
+Vì vậy Policy Search học trực tiếp chính sách tối đa hóa phần thưởng: xuất phát từ một hàm Q tuyến tính tạm ổn, ta thử hill climbing: chỉnh từng trọng số w_i lên hoặc xuống, chạy thử policy mới và giữ thay đổi giúp tăng tổng thưởng.
 Cách đơn giản này gặp hai trở ngại: phải chạy rất nhiều ván mẫu mới đánh giá được chính sách mới, và trở nên phi thực tế khi có nhiều đặc trưng — đó là động lực cho các phương pháp Policy Gradient nâng cao sau này."
 
 Chuyển tiếp → slide 45: "Sau khi đi trọn từ nền tảng thử và sai tới Policy Search, hãy nhìn lại toàn cảnh 9 kỹ năng đã mở khóa trên bản đồ hành trình."
@@ -1728,7 +1749,7 @@ section: "Tổng kết"
     </tr>
     <tr>
       <td><strong>Q-Learning (tabular)</strong></td>
-      <td>Bảng Q*(s, a), off-policy</td>
+      <td>Ước lượng Q(s, a), mục tiêu là Q*</td>
       <td>Không</td>
       <td>Không</td>
     </tr>
@@ -1746,12 +1767,15 @@ section: "Tổng kết"
 </div>
 
 <!--
-Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 1.0 phút · Nguồn: Tổng hợp L10 & L11 (đối chiếu L11 trang 3).
+Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 0.5 phút · Nguồn: Tổng hợp L10 & L11 (đối chiếu L11 trang 3).
 
 Lời dẫn:
 "Bảng đối chiếu 5 phương pháp này giúp lớp chốt lại bức tranh tổng thể: từ Model-Based tự ước lượng T̂, R̂; chuyển sang nhóm Model-Free gồm Direct Evaluation và TD Learning để đánh giá chính sách cố định π; sang Q-Learning dạng bảng (off-policy) để tự chọn hành động tối ưu; và cuối cùng là Approximate Q-Learning (cùng nhánh Policy Search) dùng vector trọng số chung w để khái quát hóa sang bản đồ mới."
 
-Chuyển tiếp → slide 47: "Khép lại bài thuyết trình với tài liệu tham khảo gốc từ CS188 UC Berkeley và mở phần thảo luận, hỏi đáp."
+Chuyển tiếp → slide 47: "Khép lại bài thuyết trình với tài liệu tham khảo gốc từ CS188 UC Berkeley."
+
+Giải thích khi được hỏi:
+Cột khái quát nói về những phiên bản đang dùng trong bài: các phương pháp đầu là dạng bảng. Model-Based và TD cũng có thể kết hợp xấp xỉ. Q-Learning xấp xỉ có khả năng chia sẻ kinh nghiệm, không bảo đảm dự đoán đúng trên mọi bản đồ.
 -->
 
 ---
@@ -1783,5 +1807,5 @@ Người trình bày: Nguyễn Lê Minh Quân · Thời lượng: 0.5 phút · N
 Lời dẫn:
 "Phần trình bày của nhóm đến đây là kết thúc. Cảm ơn thầy/cô và các bạn đã lắng nghe."
 
-Chuyển tiếp → Phần hỏi đáp (Q&A): "Mời thầy/cô và các bạn đặt câu hỏi hoặc thử nghiệm trực tiếp các mô phỏng trên slide."
+Chuyển tiếp → Kết thúc: "Nhóm xin cảm ơn thầy/cô và các bạn." Nếu buổi học còn thời gian hỏi đáp, mời lớp đặt câu hỏi hoặc kiểm tra demo.
 -->

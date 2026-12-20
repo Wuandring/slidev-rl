@@ -106,8 +106,21 @@ async function run() {
           document.querySelector('.slidev-layout');
         if (!el) return { found: false };
         const rect = el.getBoundingClientRect();
+        const clippedText = [];
+        // Container scroll sizes do not detect clipped SVG text or title glyphs.
+        for (const label of el.querySelectorAll('.fit-header h1, .fit-breadcrumb, svg text')) {
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          const textRect = range.getBoundingClientRect();
+          const bounds = label.closest('svg')?.getBoundingClientRect() ?? rect;
+          if (textRect.width > 0 && bounds.width > 0 &&
+              (textRect.left < bounds.left - 3 || textRect.right > bounds.right + 3)) {
+            clippedText.push(label.textContent.trim());
+          }
+        }
         return {
           found: true,
+          clippedText,
           scrollW: el.scrollWidth,
           clientW: el.clientWidth,
           scrollH: el.scrollHeight,
@@ -122,7 +135,7 @@ async function run() {
         throw new Error(`Slide ${i}: .slidev-layout not found`);
       }
 
-      if (metrics.scrollH > metrics.clientH + 4 || metrics.scrollW > metrics.clientW + 4) {
+      if (metrics.scrollH > metrics.clientH + 4 || metrics.scrollW > metrics.clientW + 4 || metrics.clippedText.length > 0) {
         overflowIssues.push({ slide: i, ...metrics });
       }
 

@@ -57,7 +57,7 @@ const rows = [
 
     <div class="aqw-context fit-num">
       <div class="aqw-top-meta">
-        <span>Tình huống <strong>“Bị ma bắt”</strong>:</span>
+        <span><strong>“Bị ma bắt”</strong> (ví dụ số riêng):</span>
         <span class="fit-chip">r = −10 (kết thúc)</span>
         <span class="fit-chip">α = 0.1</span>
       </div>
@@ -82,7 +82,7 @@ const rows = [
           <div class="aqw-box-title">Bước 3 · Dự đoán Q mới tại cùng f = (1, 0, 2):</div>
           <div v-if="step >= 3" class="aqw-math fit-num">
             Q<sub>mới</sub> = 0×1 + 2×0 + (−2.5)×2 = <strong style="color: #004B8D;">−5.0</strong>
-            <span class="aqw-sub">→ Từ nay gặp ma ở bất kỳ bản đồ nào, Q đều tự động âm.</span>
+            <span class="aqw-sub">→ Trọng số dùng chung làm thay đổi Q ở cả các tình huống khác.</span>
           </div>
           <div v-else class="aqw-wait">Bấm “3. Kiểm tra Q mới” sau khi sửa trọng số.</div>
         </div>
